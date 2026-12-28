@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import argparse
 import ast
+from contextlib import ExitStack
 import hashlib
-import tempfile
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,6 +46,18 @@ def check_source(data):
             raise ValueError(f"Invalid signature for {name}")
 
 
+def stage_bytes(directory, data, cleanup):
+    # On Windows a rename keeps the file's ACL. Inherit the destination's
+    # permissions, not those of a private TemporaryDirectory.
+    with tempfile.NamedTemporaryFile(dir=directory, delete=False) as stream:
+        path = Path(stream.name)
+        cleanup.callback(path.unlink, missing_ok=True)
+        stream.write(data)
+    if path.read_bytes() != data:
+        raise ValueError("Staged bytes differ")
+    return path
+
+
 def package(args):
     code = args.team_code
     normalized = re.sub("[-_]", "", code.upper())
@@ -68,18 +81,14 @@ def package(args):
     if previous is not None and previous != data and not args.replace:
         raise ValueError("Different package already exists. Explicit --replace required.")
     print(f"code={code} source={src} output={out} bytes={len(data)} AST=PASS sha256={sha}", flush=True)
-    with tempfile.TemporaryDirectory(dir=directory) as tmp:
-        stage = Path(tmp) / out.name
-        stage.write_bytes(data)
-        if stage.read_bytes() != data:
-            raise ValueError("Staged bytes differ")
-        rollback = Path(tmp) / "previous"
-        if previous is not None:
-            rollback.write_bytes(previous)
+    with ExitStack() as cleanup:
         success = False
         changed = previous != data
+        rollback = None
         if changed:
-            stage.replace(out)
+            if previous is not None:
+                rollback = stage_bytes(directory, previous, cleanup)
+            stage_bytes(directory, data, cleanup).replace(out)
         try:
             if args.verify:
                 proc = subprocess.run(
@@ -94,7 +103,7 @@ def package(args):
             success = True
         finally:
             if not success and changed:
-                if previous is None:
+                if rollback is None:
                     out.unlink(missing_ok=True)
                 else:
                     rollback.replace(out)

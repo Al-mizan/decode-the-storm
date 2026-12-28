@@ -248,10 +248,20 @@ class Packaging(Isolated):
         path = self.root / "TEST-2.py"
         path.write_bytes(b"earlier")
         self.assertEqual(self.run_pack("TEST-2"), 1)
-        with patch.object(pack.subprocess, "run") as proc:
+        # NTFS retains the staging file's ACL on a rename, including on rollback.
+        renames = []
+        replace = Path.replace
+
+        def record_replace(source, target):
+            renames.append((source.parent, target))
+            return replace(source, target)
+
+        with patch.object(Path, "replace", record_replace), patch.object(pack.subprocess, "run") as proc:
             proc.return_value.returncode = 17
             self.assertEqual(self.run_pack("TEST-2", "--verify", "--replace"), 17)
         self.assertEqual(path.read_bytes(), b"earlier")
+        self.assertEqual(renames, [(self.root, path), (self.root, path)])
+        self.assertEqual(set(self.root.iterdir()), {path, self.bot})
 
     def test_actual_verification(self):
         self.assertEqual(self.run_pack("TEST-3", "--verify"), 0)
