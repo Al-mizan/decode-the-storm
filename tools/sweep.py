@@ -247,7 +247,7 @@ def main():
     parser.add_argument("--bot", default="submissions/team_bot.py")
     parser.add_argument("--seeds", type=int, default=30)
     parser.add_argument("--base-seed", type=int, default=620000)
-    parser.add_argument("--out", type=Path, default=ROOT / "runs" / "qa")
+    parser.add_argument("--out", type=Path, help="Output directory (default: unique folder in runs/sweeps)")
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--ablate-worst", action="store_true", help="Retest the worst map without each hazard")
     args = parser.parse_args()
@@ -260,6 +260,13 @@ def main():
     ok, errors = validate_bot_source(data.decode("utf-8-sig"))
     if not ok:
         parser.error("AST validation failed: " + ", ".join(errors))
+    digest = hashlib.sha256(data).hexdigest()
+    if args.out is None:
+        folder = ROOT / "runs" / "sweeps"
+        folder.mkdir(parents=True, exist_ok=True)
+        args.out = Path(tempfile.mkdtemp(prefix=f"{bot.stem}-{digest[:12]}-", dir=folder))
+    if any((args.out / name).exists() for name in ("sweep.json", "worst_scenario.json", "sweep.csv")):
+        parser.error(f"Existing sweep evidence in {args.out}. Use a fresh --out directory.")
     rows = []
     with tempfile.TemporaryDirectory() as temp:
         snapshot = Path(temp) / bot.name
@@ -277,17 +284,18 @@ def main():
         summary = summarize(rows)
         worst = make_unseen(summary["worst_seed"])
         controls = ablate(snapshot, worst) if args.ablate_worst else []
-    report = dict(bot=bot.name, sha256=hashlib.sha256(data).hexdigest(), summary=summary,
+    report = dict(bot=bot.name, sha256=digest, summary=summary,
                   worst_map_ablations=controls,
                   prefixes={n: summarize(rows[:n]) for n in (15, 25) if len(rows) >= n}, results=rows)
     args.out.mkdir(parents=True, exist_ok=True)
     for name, obj in (("sweep", report), ("worst_scenario", worst)):
-        (args.out / f"{name}.json").write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
+        with (args.out / f"{name}.json").open("x", encoding="utf-8") as f:
+            f.write(json.dumps(obj, indent=2) + "\n")
     columns = ("seed scenario budget score delivered orders crashes nfz invalid recon zones pad_ticks pad_max "
                "standby_ticks standby_max "
                "outage_ticks outage_max blocked_max blocked_at_end init_cpu_ms cpu_ms peak_cpu_ms "
                "peak_tick max_wall_ms error").split()
-    with (args.out / "sweep.csv").open("w", newline="", encoding="utf-8") as f:
+    with (args.out / "sweep.csv").open("x", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)

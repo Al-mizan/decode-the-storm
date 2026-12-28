@@ -2,7 +2,7 @@
 
 **Team DD-2026-E1056459 · All times in Dhaka · Selection 21:25 · Code freeze 22:00 · Deadline 23:00**
 
-The current fallback passed verification. Keep it available while M3 and M4 evaluate challengers. Final selection and portal submission remain open.
+**Release selection stays on `46cd17b`.** The [post-review comparisons](DECISION_LOG.md#post-review-decision) did not clear the five-point threshold. Keep both blind sets sealed. The [recording pack](RECORDING_PACK.md) includes the timed script and final upload checks. Portal submission still needs confirmation.
 
 ## Verified fallback
 

@@ -1,5 +1,7 @@
 # Final sprint V2 | Recording notes
 
+Use the [timed script and recording checklist](RECORDING_PACK.md) with the [four-minute visual track](../runs/recording/visuals_only.mp4). The track corrects two late-delivery captions in the source clip. A teammate still needs to record the narration.
+
 One video rubric point adds **3 composite points**, equal to a five-point increase in Private Final. This is the strongest remaining reason to protect rehearsal time.
 
 | Video time | Evidence to show |

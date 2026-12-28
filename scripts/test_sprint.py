@@ -70,6 +70,17 @@ class SprintTests(unittest.TestCase):
         self.assertEqual(result["minimum"], 400)
         self.assertEqual(result["safety"]["invalid"], 1)
 
+    def test_incidents_and_official_limits_block_promotion(self):
+        row = self.report(self.data, 600)["results"][0]
+        for field, value in (("crashes", 1), ("nfz", 1), ("invalid", 1), ("error", "failed"),
+                             ("init_cpu_ms", 5001), ("cpu_ms", 30001), ("max_wall_ms", 2001),
+                             ("max_wall_ms", -1), ("cpu_ms", float("nan")), ("init_cpu_ms", None)):
+            with self.subTest(field=field, value=value):
+                self.assertEqual(safety([{**row, field: value}])["issues"], [row["scenario"]])
+        limit = safety([dict(row, init_cpu_ms=5000, cpu_ms=30000, max_wall_ms=2000)])
+        self.assertEqual(limit["issues"], [])
+        self.assertEqual(limit["target_misses"], [row["scenario"]])
+
     def test_pairing_by_identity_and_seventh_lowest(self):
         folder = self.path.parent / "val"
         sha = freeze(folder, "validation")
