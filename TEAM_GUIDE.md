@@ -6,7 +6,7 @@ This repository is the team fork (`Al-mizan/decode-the-storm`) of `tahfimism/dec
 - **Single submission file:** `submissions/team_bot.py` → packaged to `dist/<team_code>.py`
 - **Official starter baseline:** `bot.py` (`151.51` Public Final — do not edit!)
 - **Private-proxy & adversarial maps:** `synthetic_scenarios/{synthetic,adversarial}/`
-- **Team docs:** [HACKATHON_MASTER_PLAN.md](HACKATHON_MASTER_PLAN.md) · [AGENTS.md](AGENTS.md) · [SPEC_SHEET.md](docs/SPEC_SHEET.md) · [DAY_OF_PROMPTS.md](docs/DAY_OF_PROMPTS.md) · [ISSUES.md](docs/ISSUES.md) · [DECISION_LOG.md](docs/DECISION_LOG.md) · [VIDEO_STORYBOARD.md](docs/VIDEO_STORYBOARD.md) · [GLOSSARY.md](GLOSSARY.md)
+- **Team docs:** [HACKATHON_MASTER_PLAN.md](HACKATHON_MASTER_PLAN.md) · [AGENTS.md](AGENTS.md) · [SPEC_SHEET.md](docs/SPEC_SHEET.md) · [ARCHITECTURE_V1_V2.md](docs/ARCHITECTURE_V1_V2.md) · [DAY_OF_PROMPTS.md](docs/DAY_OF_PROMPTS.md) · [ISSUES.md](docs/ISSUES.md) · [DECISION_LOG.md](docs/DECISION_LOG.md) · [VIDEO_STORYBOARD.md](docs/VIDEO_STORYBOARD.md) · [GLOSSARY.md](GLOSSARY.md)
 
 ## Quick Commands
 

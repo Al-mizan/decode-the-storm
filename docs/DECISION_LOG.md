@@ -1,14 +1,25 @@
 # DECISION_LOG.md — Decode the Storm Experiment Log (Feeds 30% Video)
 
-> Record **every** iteration including reverted ones! Rubric rewards Strategy & Trade-offs (`35%`) + Generalization (`20%`) + Honest Limitations (`15%`).
+> Record **every** iteration including reverted ones! Video rubric rewards Strategy & Trade-offs (`35%`) + Replay Walkthrough (`30%`) + Generalization (`20%`) + Honest Limitations (`15%`).
 
-| # | Time | Version | Change & Plain-English Reason | `Public Final` (`0.7A+0.3M`) | `Synthetic Final` (`0.7A+0.3M`) | Crashes / NFZ / Inv | `max_wall` / `cpu` | Keep? | Key Lesson / Failure Mode |
-|---|---|---|---|---:|---:|---|---:|---|---|
-| 0 | `18:12` | `v0` (starter `bot.py`) | Naive greedy 1-order, fixed `<40` charge, ignores storms/NFZs/wind/blackouts/recon/relays | `151.51` (`avg 173.49`, `min 100.22`) | `<RUN BENCH>` | `36 / 0 / 0` (public total) | `0.60 ms` / `7.0 ms` | Base | `fleet_safety = 0.0` on all 4 maps! Loses `125` pts immediately + wastes battery in storms |
-| 1 | `<TIME>` | `v1` | Zero-crash exact drain shield + wind comp + NFZ/storm tangent + blackout-aware charge + priority/freshness | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | Yes/No | `<FILL>` |
-| 2 | `<TIME>` | `v2` | Multi-order batching + `SCOUT` recon sweep + `HEAVY->RUNNER/SCOUT` 0-tick relay | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | Yes/No | `<FILL>` |
-| 3 | `<TIME>` | `v3` | `<REFINEMENT / ABLATION>` | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | Yes/No | `<FILL>` |
+## 1. Version Scoreboard (`Final = 0.70 × Avg + 0.30 × Min`)
 
-## AI Workflow Disclosure (For Final 30s of Video)
-- **What AI accelerated:** `<e.g., boilerplate engine harness, synthetic private-proxy generator, debugging tangent math, chart scripts>`
-- **What the team designed, verified & can explain:** `<e.g., zero-crash invariant, draft order relay insight, trade-off between delivery value vs energy efficiency, rejected ideas>`
+| # | Time | Version | Change & Plain-English Reason | `Public Final` (4 maps) | `Synthetic Final` (8 maps) | `Adversarial Final` (3 maps) | `Unseen Sweep` (`n=5`) | Crashes / NFZ / Inv (`pub`+`syn`+`adv`) | Max CPU / Wall | Keep? | Key Lesson / Failure Mode |
+|---|---|---|---|---:|---:|---:|---:|---|---:|---|---|
+| 0 | `18:16` | `v0` (`bot.py` starter) | Naive greedy 1-order, fixed `<40` charge, ignores storms/NFZs/wind/blackouts/recon/relays | **`151.51`** (`avg 173.49`, `min 100.22`) | **`116.97`** (`avg 125.31`, `min 97.53`) | **`72.65`** (`avg 81.27`, `min 52.53`) | **`87.14`** (`avg 92.12`, `min 75.52`) | `122 / 134 / 0` | `6.6 ms` / `0.336 ms` | Base | `fleet_safety = 0.0` on every map! `122` crashes & `134` NFZ hits throw away huge points immediately |
+| 1 | `<TIME>` | `v1` | Adaptive `HEAVY→RUNNER→SCOUT` draft, exact drain zero-crash shield, wind comp, tangent NFZ/storm detour, blackout/pad charge, priority/freshness scoring | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | Yes/No | `<FILL>` |
+| 2 | `<TIME>` | `v2` | Multi-order batching + `SCOUT` edge-graze recon sweep + `HEAVY→RUNNER/SCOUT` 0-tick relay | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | Yes/No | `<FILL>` |
+| 3 | `<TIME>` | `v3` | Worst-map (`Min`) hardening & ablation tuning (cut brittle rules) | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | Yes/No | `<FILL>` |
+
+## 2. Public Baseline Per-Map Reference (`v0` = `bot.py`)
+- `pub_01_valley_ops`: `200.95` (`deliv 28/145`, `crashes 9`, `safe 0.0`)
+- `pub_02_gale_corridor`: `176.90` (`deliv 26/155`, `recon 1/1`, `crashes 8`, `safe 0.0`)
+- `pub_03_cold_chain_surge`: `215.88` (`deliv 38/160`, `recon 1/1`, `crashes 9`, `safe 0.0`)
+- `pub_04_frontier_relay`: `100.22` (`deliv 15/145`, `recon 1/1`, `crashes 10`, `safe 0.0`) ← **worst public map (`Min` = 30%!)**
+
+## 3. Rejected / Reverted Ideas (Proves Judgment & Anti-Overfit!)
+- `<LOG EVERY REJECTED EXPERIMENT: what you tried, why it looked promising, why synthetic Min rejected it>`
+
+## 4. AI Workflow Disclosure (Final 30s of Video)
+- **What AI accelerated:** Fork harness setup (`tools/{bench,stress_gen,sweep,visualize,pack}.py`), AST/physics reference extraction, debugging tangent/wind math, chart generation.
+- **What the team designed, verified & can explain:** `<fill as v1/v2 land — e.g., zero-crash invariant, draft-order 0-tick relay insight, batching trade-offs, worst-map ablations>`

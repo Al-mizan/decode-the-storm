@@ -26,7 +26,7 @@
 ### 1. Strategy & Trade-offs (`0:00 – 1:00` · 35% rubric weight)
 - **Visual:** 1 clean diagram (`select_fleet` → `Hazard/Wind Predictor` → `Assignment & Batching` → `Zero-Crash Safety Shield`) + `runs/comparison_chart.png` preview.
 - **Cover clearly:**
-  - Why **zero crashes (`fleet_safety = 125`)** was our #1 priority vs starter `bot.py` (`0.0` safety!).
+  - Why **zero crashes (`fleet_safety = 125`)** was our #1 priority vs starter `bot.py` (`0.0` safety, `36` crashes on public, `122` crashes & `134` NFZ hits across all `15` benchmark maps — `Public Final 151.51`, `pub_04` worst at `100.22`!).
   - Why `select_fleet` adapts to biome/pads/budget/recon and orders **`HEAVY` before `RUNNER`/`SCOUT`** (enables 0-tick `UNLOAD -> LOAD` hub relays).
   - How our scoring heuristic balances `CRITICAL=4 / URGENT=2 / STANDARD=1`, perishable `freshness`, `early_bonus`, and asymptotic `energy_efficiency` (`eff / (eff + 32)`).
 
