@@ -1,6 +1,6 @@
 # Controller decision log
 
-**Keep `46cd17b` as the fallback.** It improved 13 of 17 fixed maps and 22 of 30 published QA maps over `c0e34b0`. The weakest synthetic score fell by 5.60. The [selection and release checklist](CAPTAIN_HANDOFF.md) describes what would justify replacing it.
+**Selected: `46cd17b`.** See the [V2 decision and release evidence](#final-sprint-v2--28-december-2026-dhaka). It improved 13 of 17 fixed maps and 22 of 30 published QA maps over `c0e34b0`. The weakest synthetic score fell by 5.60.
 
 ## Comparable fixed results
 
@@ -97,8 +97,51 @@ Tags below identify local experimental runs on the earlier `165b7e2` map set. So
 
 </details>
 
-## Next decision
+## Final sprint V2 · 28 December 2026, Dhaka
 
-**Pending** — M3's proposed assignment and charging changes have no paired validation or blind result in this record. For each trial append the hypothesis, commit and file hash, suite revision, group definition, mean, minimum, paired gain, lower tail, incident counts, timing peaks and keep/reject rationale. Keep the fallback if evidence remains incomplete.
+**M1 selected Champion `46cd17bcf27ee469ed27984479261ddfa8e820a6` at 21:17 and confirmed the choice with M3/M4 evidence at 21:23.** No patch or score promotion. Both blind reservations remain sealed. The local release is frozen; portal submission is pending.
+
+- **M2 artifact:** [DD-2026-E1056459.py](../dist/DD-2026-E1056459.py), 29,719 bytes, SHA-256 `7bd88112c118b5d1b16d69b2166f94109e0dca4d6770b0651f30eb91e661d9f9`. The [source](../submissions/team_bot.py), release snapshot, package and [separate fallback](../dist/fallback/46cd17b/DD-2026-E1056459.py) match byte for byte. Upload only the team-code file, not the evidence.
+- **Harness:** `8343c4354ffa62459720f1ab766ef5629ab331aa`, engine 2.1.0, Windows Python 3.14.5. Maps `a6891fb6cb0309453c0c91650c933f9c6f4fdea4`: public tree `18a33cc841db23dbabf87b42a2f999ea83d7420f`, proxy tree `54f6518c4ad8d39b3dc8a0103788f289f6c14a71`. Runner and engine trees match the frozen report.
+- **Byte accounting:** Git/M3/M4 used LF (29,074 bytes, SHA-256 `33c10d8f5376b6df26fcbc02e4e560cf736b046df2191347b774fe8886ee91cb`). A [separate clean LF verification](../dist/evidence/v2-8343c43-kxq7g883/lf-cross-check/release-lf.log) reproduced that exact package, engine, benchmark, suite fingerprint and all 47 scores. Expanding LF to CRLF in memory gave the selected Windows bytes exactly, matching the [previous Windows receipt](../scripts/sprint/fallback.json). [Identity check](../dist/evidence/v2-8343c43-kxq7g883/identity.json). Do not convert the upload.
+
+### M2 playtests and incident report
+
+Skill parity, sandbox, AST, fleet draft, timing and repeated public determinism passed. All 17 unique source rows matched the verifier snapshot and fresh packaged-file rows on every non-timing field. Published QA used **only** seeds 620000–620029. Every row below had **0 crashes, 0 NFZ hits, 0 invalid actions and 0 errors**. No team timing flags. Peaks are per suite in ms: startup CPU / total decision CPU per map / single-tick wall. Fixed timings are from the first source run; the separate verifier's 17-map peaks were 31.25 / 1609.38 / 55.465.
+
+| Set | Final | Mean | Min | Worst case | Peaks (ms) |
+|---|---:|---:|---:|---|---:|
+| Public · 4 | 641.76 | 659.94 | 599.33 | Frontier Relay | 46.88 / 1234.38 / 31.103 |
+| Synthetic · 10 | 569.69 | 608.77 | 478.49 | Relay Under Blackout | 31.25 / 2312.50 / 46.394 |
+| Adversarial · 3 | 536.46 | 542.71 | 521.90 | Sequential Blackout Wave | 31.25 / 1796.88 / 35.925 |
+| Published QA · 30 | 534.40 | 553.19 | 490.57 | Mountain Frontier · 620007 | 46.88 / 2343.75 / 71.199 |
+
+All Finals match the reference. [Portable 47-row report](../scripts/sprint/release_v2.csv) lists input hashes, incidents and all three timings per map. Fixed rows use the Windows source run; QA hashes use the sweep's deterministic JSON serialization. The [round generator](../scripts/sprint_cases.py) last changed at `002dab7`, [stress generator](../tools/stress_gen.py) at `3332dce`. The [frozen manifests](../scripts/sprint/rounds.json) pin both file digests.
+
+Local evidence (ignored by Git): [four replays + M4 handoff](../dist/evidence/v2-8343c43-kxq7g883/M4-public-handoff.zip), [source](../dist/evidence/v2-8343c43-kxq7g883/latest_champion.json), [release output](../dist/evidence/v2-8343c43-kxq7g883/release.log), [fixed verification](../dist/evidence/v2-8343c43-kxq7g883/latest_release_7bd88112c118_kxq7g883.json), [QA](../dist/evidence/v2-8343c43-kxq7g883/sweep.json), [package benchmark](../dist/evidence/v2-8343c43-kxq7g883/latest_package.json) and [local byte checks](../dist/evidence/v2-8343c43-kxq7g883/local-verification.json). All four timelines cover ticks 0–239 and end at 686.33, 671.93, 682.17 and 599.33 respectively. Frontier Relay's frames, events, fleet and score match [M4's saved replay](../runs/sprint/final_pub04.json), including decisions at 41, 45, 51 and 67.
+
+**Stress checks, separate from scored maps.** All 42 script tests (including [seven new V2 tests](../scripts/test_sprint_v2.py)) and eight recorded-evidence tests passed. Scripted probes intentionally induce invalid commands and depletion; those are not Champion incidents. Twelve ±0.0004/exact drain cases exercise loaded landing, flight, hover and airborne delivery. Exact-zero landing survived; insufficient energy or airborne zero crashed. A loaded Heavy escaped two closing zones during a surge and wind change, clipped at the map edge, then docked at tick 13 with 64.56 battery. A separate one-tick gap allowed a safe wait and landing; the low-battery guard was checked directly. Also checked five-way pad priority, overlapping outages, unpowered refuge, competing claims, failed cargo, expiry, late recon, sparse/corner/cluster layouts, a late Heavy burst and impossible last-tick demand. The scripted perishable handoff preserved first load; it does not demonstrate Champion relay planning.
+
+**Missed opportunity versus infeasibility.** On development 1210019, D01_H stood by at tick 8. The surplus gate required 2.474 aircraft at the origin versus 2 present. The [scripted probe](../dist/evidence/v2-8343c43-kxq7g883/probe.json) loaded O086 at 25, delivered at 30 before deadline 38 and returned at 37 with 44.713 battery. This proves feasibility, not policy gain. On 1210049 at tick 104, NFZ-2 covered D01_H through 135. Even allowing 29.663 units/tick and docking radius, a clean departure at 136 requires at least 12 moves to B521: earliest pickup 148, after O060's deadline 139. The earlier choice was open: M3 demonstrated a powered C904 alternative at tick 40. The 72 pad-wait drone-ticks are distinct from outage standby.
+
+### M1 paired scoring audit
+
+Rebuilt only the two exposed pools; both manifest hashes, all 120 [memberships and map hashes](../scripts/sprint/cases.csv) and the [frozen Champion results](../scripts/sprint/rounds.json) matched. Recomputed **119** seven-map Finals from [individual scores](../runs/sprint/scores.csv) with the official aggregator (70% mean + 30% minimum, rounded per round), then averaged paired differences against the Champion. The [paired report](../runs/sprint/report.json) agrees. Development: seven rounds, mean **531.470**, min 445.39, P10 469.97. The extra development case 1210049 (412.26) is excluded from scored statistics but included in safety and timing; the regression test injects an invalid action there to verify this. Recorded safety summaries across 7 × (17 + 50 + 70) = 959 evaluations are clean; this was an audit, not 959 new simulations.
+
+| Validation · 10 rounds | Mean Final | Gain | W/T/L | Map min | P10 | Worst round Δ | Worst map Δ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Champion | 529.821 | — | — | 435.69 | 453.36 | — | — |
+| C1 | 530.522 | +0.701 | 7/0/3 | 436.76 | 455.25 | −0.48 | −7.48 |
+| C2 | 529.920 | +0.099 | 6/0/4 | 435.71 | 459.44 | −6.34 | −17.20 |
+| C3 | 531.446 | +1.625 | 6/0/4 | 435.69 | 473.31 | −2.27 | −24.70 |
+| D1 | 527.967 | −1.854 | 3/0/7 | 419.23 | 461.95 | −10.57 | −26.83 |
+| D2 | 529.688 | −0.133 | 0/9/1 | 435.69 | 453.36 | −1.33 | −3.31 |
+| D3 | 518.252 | −11.569 | 1/0/9 | 386.05 | 460.93 | −31.86 | −76.00 |
+
+**No challenger reached 534.821 (+5).** C3 lost 24.70 on 1310051 combined despite its better P10. Combined hazards set the Champion minimum in 7/7 development and 9/10 validation rounds; each unique minimum carries 40% while lowest. See [family means and grouped results](../dist/evidence/v2-8343c43-kxq7g883/paired-audit.json). The older 528.63 is one aggregate over 40 maps, not a paired round mean. [M3's separate panel](https://github.com/Al-mizan/decode-the-storm-JU_Token_Sesh/commit/c96fcafa29b57f4f7e5197066effbdd3ce987b6e) mixed 30 layout variants and 40 unseen cases (C3 −0.341); it cannot replace these frozen rounds. C1–C3 are from that commit, D1–D3 are identified by recorded snapshot hashes only. Neither exposed panel predicts the hidden distribution.
+
+**M3/M4 handoff received, 21:23.** [Independent safety audit at 6ec216a](https://github.com/Al-mizan/decode-the-storm-JU_Token_Sesh/blob/6ec216afcb2fc4cb106eab75ea0c60d21b1d1078/runs/safety_v2/README.md): both owners recommend no change. M3 checked 260,640 commands across 137 maps. M4 reported 170 distinct incident-free inputs, including three separate layout probes. Verified both CSV digests against [their checks](https://github.com/Al-mizan/decode-the-storm-JU_Token_Sesh/blob/6ec216afcb2fc4cb106eab75ea0c60d21b1d1078/runs/safety_v2/checks.json), the 167 shared scores and scenario hashes (LF fixed inputs), and all four **byte-identical** replay hashes. M4 used independent exports on `2378e7d`, not our ZIP. The relevant engine, inputs, source and tools have no Git diff from our harness. The [local Viewer check](../dist/evidence/v2-8343c43-kxq7g883/viewer-smoke.json) also matched 960 scrubbed public scores and 240 Frontier starter/Champion pairs, plus play and pause. No evidence proves safe recovery from every possible trap.
+
+**Submission pending.** M1/captain is the assigned uploader for team DD-2026-E1056459. The [organizer requirements](../README.md#event-format-and-deliverables) call for one UTF-8 team-code Python file plus a 3–5 minute video with own voice or captions, no AI voiceover. The guide refers to the announcement for the URL and file limits. No portal link or authenticated access was available. The [90-second clip](../runs/sprint/frontier.mp4) is only one segment, not a finished video. No upload, downloaded-byte check or private receipt is claimed. Follow the [captain checklist](CAPTAIN_HANDOFF.md) by 22:50; deadline 23:00 Dhaka.
 
 AI coding agents assisted controller implementation, tooling, debugging, documentation and analysis. The submitter owns the final selection and verification.
