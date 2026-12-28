@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT))
 from tools.sweep import make_unseen
 
 
-def export_pair(tag, scenario):
+def export_pair(tag, scenario, directory=RUNS):
     identity = json.loads(scenario.read_text(encoding="utf-8-sig"))
     with tempfile.TemporaryDirectory() as tmp:
         outputs = []
@@ -29,7 +29,7 @@ def export_pair(tag, scenario):
             print(path.name, replay["final_score"]["total_score"])
             outputs.append(path)
         for path in outputs:
-            (RUNS / path.name).write_bytes(path.read_bytes())
+            (directory / path.name).write_bytes(path.read_bytes())
 
 
 if __name__ == "__main__":

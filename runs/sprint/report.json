@@ -1,0 +1,1507 @@
+{
+  "suite_revision": "a6891fb6cb0309453c0c91650c933f9c6f4fdea4",
+  "trees": {
+    "scenarios": "18a33cc841db23dbabf87b42a2f999ea83d7420f",
+    "synthetic_scenarios": "54f6518c4ad8d39b3dc8a0103788f289f6c14a71",
+    "skyfleet": "7b5427d6f2887a69ceb7825aba65807f5269516c",
+    "run.py": "9db1b5575aebb595c6e14f59de3743064a8f7cb3"
+  },
+  "engine": "f121677e5220352ca6e2797f5ef8f092a9fa391cf1056f3859d9c1d0bf022981",
+  "benchmark": "bddebd8caa0b30853db9638dd23abb9a6acd6553d02bd6f5bb4f8a8dc0f320c0",
+  "fixed_fingerprint": "4dc1d2d7e6b59f3bceda23b91a71e27226bf823f7a15b919117cc3645b5471d6",
+  "manifests": {
+    "development": "cb94e32325021c35425957d029c21c523f2511b7ad7628fc8e71a26de9c268f4",
+    "validation": "9064abd539fc52952a88f577b88300927c694d3a86a59f133d4ff58ffc210f58"
+  },
+  "starter_sha256": "b9bae2c7aa12d7e5d0198b3ee00d32f8e3cd57168f7e5a129f595cb7fe6dc391",
+  "controllers": {
+    "base": {
+      "sha256": "33c10d8f5376b6df26fcbc02e4e560cf736b046df2191347b774fe8886ee91cb",
+      "fixed_safety": {
+        "issues": [],
+        "target_misses": [],
+        "crashes": 0,
+        "nfz": 0,
+        "invalid": 0,
+        "errors": 0,
+        "max_cpu_ms": 543.44,
+        "max_init_cpu_ms": 11.95,
+        "max_wall_ms": 11.776
+      },
+      "fixed": {
+        "public": {
+          "count": 4,
+          "final": 641.76,
+          "avg": 659.94,
+          "min": 599.33,
+          "max": 686.33,
+          "median": 677.05,
+          "stddev": 35.3833901710958,
+          "worst": "pub_04_frontier_relay",
+          "best": "pub_01_valley_ops",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 367,
+          "total_orders": 605,
+          "recon_scanned": 3,
+          "recon_total": 3,
+          "coverage": 0.6066115702479339,
+          "max_init_cpu_ms": 11.95,
+          "max_cpu_ms": 342.77,
+          "max_wall_ms": 6.7
+        },
+        "synthetic": {
+          "count": 10,
+          "final": 569.69,
+          "avg": 608.77,
+          "min": 478.49,
+          "max": 690.74,
+          "median": 624.7349999999999,
+          "stddev": 57.84494709998446,
+          "worst": "syn_10_relay_outages",
+          "best": "syn_03_pad_famine",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 891,
+          "total_orders": 1707,
+          "recon_scanned": 10,
+          "recon_total": 10,
+          "coverage": 0.5219683655536028,
+          "max_init_cpu_ms": 11.8,
+          "max_cpu_ms": 541.96,
+          "max_wall_ms": 11.776
+        },
+        "adversarial": {
+          "count": 3,
+          "final": 536.46,
+          "avg": 542.71,
+          "min": 521.9,
+          "max": 573.74,
+          "median": 532.48,
+          "stddev": 22.36492690700231,
+          "worst": "adv_03_all_hubs_blackout_wave",
+          "best": "adv_01_min_budget_one_pad",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 221,
+          "total_orders": 540,
+          "recon_scanned": 5,
+          "recon_total": 5,
+          "coverage": 0.40925925925925927,
+          "max_init_cpu_ms": 11.72,
+          "max_cpu_ms": 543.44,
+          "max_wall_ms": 8.733
+        }
+      },
+      "source": "submissions/team_bot.py",
+      "commit": "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+      "harness": "480fa231e36dee17977ee34a0271f9aafa667d5b",
+      "development": {
+        "finals": [
+          532.8,
+          538.92,
+          521.11,
+          535.65,
+          538.5,
+          512.64,
+          540.67
+        ],
+        "mean": 531.47,
+        "minimum": 445.39,
+        "p10": 469.97,
+        "worst_round": 512.64,
+        "diagnostic": [
+          {
+            "scenario": "round_1210049_combined",
+            "score": 412.26
+          }
+        ],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 1742.35,
+          "max_init_cpu_ms": 25.21,
+          "max_wall_ms": 41.71
+        },
+        "map_mean": 560.092041,
+        "official_passed": true
+      },
+      "validation": {
+        "finals": [
+          518.77,
+          522.88,
+          525.76,
+          516.55,
+          517.38,
+          526.33,
+          526.42,
+          556.17,
+          549.97,
+          537.98
+        ],
+        "mean": 529.821,
+        "minimum": 435.69,
+        "p10": 453.36,
+        "worst_round": 516.55,
+        "diagnostic": [],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 1670.06,
+          "max_init_cpu_ms": 26.87,
+          "max_wall_ms": 37.472
+        },
+        "map_mean": 559.124143,
+        "official_passed": true
+      }
+    },
+    "c1": {
+      "sha256": "9aa9b092d2063ce172c55f0461fb7353831dff7d47140a7ffc7ed0f994f74038",
+      "fixed_safety": {
+        "issues": [],
+        "target_misses": [],
+        "crashes": 0,
+        "nfz": 0,
+        "invalid": 0,
+        "errors": 0,
+        "max_cpu_ms": 692.1,
+        "max_init_cpu_ms": 16.77,
+        "max_wall_ms": 15.045
+      },
+      "fixed": {
+        "public": {
+          "count": 4,
+          "final": 641.76,
+          "avg": 659.94,
+          "min": 599.33,
+          "max": 686.33,
+          "median": 677.055,
+          "stddev": 35.38496105339101,
+          "worst": "pub_04_frontier_relay",
+          "best": "pub_01_valley_ops",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 366,
+          "total_orders": 605,
+          "recon_scanned": 3,
+          "recon_total": 3,
+          "coverage": 0.6049586776859505,
+          "max_init_cpu_ms": 13.2,
+          "max_cpu_ms": 394.53,
+          "max_wall_ms": 8.417
+        },
+        "synthetic": {
+          "count": 10,
+          "final": 571.36,
+          "avg": 610.11,
+          "min": 480.94,
+          "max": 690.74,
+          "median": 629.625,
+          "stddev": 57.56970432441008,
+          "worst": "syn_10_relay_outages",
+          "best": "syn_03_pad_famine",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 892,
+          "total_orders": 1707,
+          "recon_scanned": 10,
+          "recon_total": 10,
+          "coverage": 0.5225541886350322,
+          "max_init_cpu_ms": 16.77,
+          "max_cpu_ms": 692.1,
+          "max_wall_ms": 15.045
+        },
+        "adversarial": {
+          "count": 3,
+          "final": 537.04,
+          "avg": 543.06,
+          "min": 522.97,
+          "max": 573.74,
+          "median": 532.48,
+          "stddev": 22.036385567712518,
+          "worst": "adv_03_all_hubs_blackout_wave",
+          "best": "adv_01_min_budget_one_pad",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 221,
+          "total_orders": 540,
+          "recon_scanned": 5,
+          "recon_total": 5,
+          "coverage": 0.40925925925925927,
+          "max_init_cpu_ms": 14.73,
+          "max_cpu_ms": 631.48,
+          "max_wall_ms": 9.691
+        }
+      },
+      "source": "experiments/c1_bundles.py",
+      "commit": "c96fcafa29b57f4f7e5197066effbdd3ce987b6e",
+      "harness": "480fa231e36dee17977ee34a0271f9aafa667d5b",
+      "development": {
+        "finals": [
+          532.8,
+          539.09,
+          523.66,
+          534.91,
+          538.67,
+          512.92,
+          541.01
+        ],
+        "mean": 531.865714,
+        "minimum": 445.39,
+        "p10": 469.97,
+        "worst_round": 512.92,
+        "diagnostic": [
+          {
+            "scenario": "round_1210049_combined",
+            "score": 412.26
+          }
+        ],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 1919.46,
+          "max_init_cpu_ms": 27.57,
+          "max_wall_ms": 39.504
+        },
+        "map_mean": 560.657143,
+        "official_passed": true,
+        "vs_base": {
+          "pool": "development",
+          "manifest": "cb94e32325021c35425957d029c21c523f2511b7ad7628fc8e71a26de9c268f4",
+          "revisions": [
+            "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+            "c96fcafa29b57f4f7e5197066effbdd3ce987b6e"
+          ],
+          "differences": [
+            0.0,
+            0.17,
+            2.55,
+            -0.74,
+            0.17,
+            0.28,
+            0.34
+          ],
+          "mean_gain": 0.395714,
+          "wins": 5,
+          "ties": 1,
+          "losses": 1,
+          "worst_group_delta": -0.74,
+          "worst_map_delta": [
+            -4.56,
+            "round_1210024_relay"
+          ],
+          "p10_delta": 0.0,
+          "fixed_minimum_regressions": [],
+          "unsafe": [],
+          "timing_review": false,
+          "validation_gain_met": null
+        }
+      },
+      "validation": {
+        "finals": [
+          520.21,
+          522.81,
+          525.28,
+          518.18,
+          517.98,
+          526.6,
+          528.37,
+          556.31,
+          551.62,
+          537.86
+        ],
+        "mean": 530.522,
+        "minimum": 436.76,
+        "p10": 455.25,
+        "worst_round": 517.98,
+        "diagnostic": [],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 2086.44,
+          "max_init_cpu_ms": 28.34,
+          "max_wall_ms": 57.99
+        },
+        "map_mean": 559.930286,
+        "official_passed": true,
+        "vs_base": {
+          "pool": "validation",
+          "manifest": "9064abd539fc52952a88f577b88300927c694d3a86a59f133d4ff58ffc210f58",
+          "revisions": [
+            "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+            "c96fcafa29b57f4f7e5197066effbdd3ce987b6e"
+          ],
+          "differences": [
+            1.44,
+            -0.07,
+            -0.48,
+            1.63,
+            0.6,
+            0.27,
+            1.95,
+            0.14,
+            1.65,
+            -0.12
+          ],
+          "mean_gain": 0.701,
+          "wins": 7,
+          "ties": 0,
+          "losses": 3,
+          "worst_group_delta": -0.48,
+          "worst_map_delta": [
+            -7.48,
+            "round_1310019_late_recon"
+          ],
+          "p10_delta": 1.89,
+          "fixed_minimum_regressions": [],
+          "unsafe": [],
+          "timing_review": false,
+          "validation_gain_met": false
+        }
+      }
+    },
+    "c2": {
+      "sha256": "b224024c960f84c25e460b87c74a0727cc24cde5ffe78a74930a0c2e0b59f944",
+      "fixed_safety": {
+        "issues": [],
+        "target_misses": [],
+        "crashes": 0,
+        "nfz": 0,
+        "invalid": 0,
+        "errors": 0,
+        "max_cpu_ms": 634.59,
+        "max_init_cpu_ms": 14.99,
+        "max_wall_ms": 11.611
+      },
+      "fixed": {
+        "public": {
+          "count": 4,
+          "final": 643.54,
+          "avg": 660.41,
+          "min": 604.16,
+          "max": 686.3,
+          "median": 675.6,
+          "stddev": 33.39839404821736,
+          "worst": "pub_04_frontier_relay",
+          "best": "pub_01_valley_ops",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 368,
+          "total_orders": 605,
+          "recon_scanned": 3,
+          "recon_total": 3,
+          "coverage": 0.6082644628099173,
+          "max_init_cpu_ms": 12.95,
+          "max_cpu_ms": 435.72,
+          "max_wall_ms": 8.28
+        },
+        "synthetic": {
+          "count": 10,
+          "final": 571.79,
+          "avg": 611.78,
+          "min": 478.48,
+          "max": 690.78,
+          "median": 637.635,
+          "stddev": 60.46557086474912,
+          "worst": "syn_10_relay_outages",
+          "best": "syn_03_pad_famine",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 891,
+          "total_orders": 1707,
+          "recon_scanned": 10,
+          "recon_total": 10,
+          "coverage": 0.5219683655536028,
+          "max_init_cpu_ms": 14.89,
+          "max_cpu_ms": 634.59,
+          "max_wall_ms": 11.611
+        },
+        "adversarial": {
+          "count": 3,
+          "final": 536.1,
+          "avg": 542.48,
+          "min": 521.21,
+          "max": 573.74,
+          "median": 532.49,
+          "stddev": 22.57875550157713,
+          "worst": "adv_03_all_hubs_blackout_wave",
+          "best": "adv_01_min_budget_one_pad",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 221,
+          "total_orders": 540,
+          "recon_scanned": 5,
+          "recon_total": 5,
+          "coverage": 0.40925925925925927,
+          "max_init_cpu_ms": 14.99,
+          "max_cpu_ms": 611.81,
+          "max_wall_ms": 10.218
+        }
+      },
+      "source": "experiments/c2_auction.py",
+      "commit": "c96fcafa29b57f4f7e5197066effbdd3ce987b6e",
+      "harness": "480fa231e36dee17977ee34a0271f9aafa667d5b",
+      "development": {
+        "finals": [
+          531.86,
+          542.71,
+          521.39,
+          536.54,
+          534.94,
+          513.14,
+          541.84
+        ],
+        "mean": 531.774286,
+        "minimum": 440.34,
+        "p10": 469.97,
+        "worst_round": 513.14,
+        "diagnostic": [
+          {
+            "scenario": "round_1210049_combined",
+            "score": 401.14
+          }
+        ],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 1722.13,
+          "max_init_cpu_ms": 27.26,
+          "max_wall_ms": 25.594
+        },
+        "map_mean": 560.910408,
+        "official_passed": true,
+        "vs_base": {
+          "pool": "development",
+          "manifest": "cb94e32325021c35425957d029c21c523f2511b7ad7628fc8e71a26de9c268f4",
+          "revisions": [
+            "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+            "c96fcafa29b57f4f7e5197066effbdd3ce987b6e"
+          ],
+          "differences": [
+            -0.94,
+            3.79,
+            0.28,
+            0.89,
+            -3.56,
+            0.5,
+            1.17
+          ],
+          "mean_gain": 0.304286,
+          "wins": 5,
+          "ties": 0,
+          "losses": 2,
+          "worst_group_delta": -3.56,
+          "worst_map_delta": [
+            -22.86,
+            "round_1210001_corridor"
+          ],
+          "p10_delta": 0.0,
+          "fixed_minimum_regressions": [
+            "synthetic",
+            "adversarial"
+          ],
+          "unsafe": [],
+          "timing_review": false,
+          "validation_gain_met": null
+        }
+      },
+      "validation": {
+        "finals": [
+          518.37,
+          522.34,
+          527.57,
+          519.63,
+          517.41,
+          519.99,
+          527.52,
+          556.85,
+          552.45,
+          537.07
+        ],
+        "mean": 529.92,
+        "minimum": 435.71,
+        "p10": 459.44,
+        "worst_round": 517.41,
+        "diagnostic": [],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 1852.26,
+          "max_init_cpu_ms": 27.02,
+          "max_wall_ms": 35.218
+        },
+        "map_mean": 559.363714,
+        "official_passed": true,
+        "vs_base": {
+          "pool": "validation",
+          "manifest": "9064abd539fc52952a88f577b88300927c694d3a86a59f133d4ff58ffc210f58",
+          "revisions": [
+            "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+            "c96fcafa29b57f4f7e5197066effbdd3ce987b6e"
+          ],
+          "differences": [
+            -0.4,
+            -0.54,
+            1.81,
+            3.08,
+            0.03,
+            -6.34,
+            1.1,
+            0.68,
+            2.48,
+            -0.91
+          ],
+          "mean_gain": 0.099,
+          "wins": 6,
+          "ties": 0,
+          "losses": 4,
+          "worst_group_delta": -6.34,
+          "worst_map_delta": [
+            -17.2,
+            "round_1310068_corridor"
+          ],
+          "p10_delta": 6.08,
+          "fixed_minimum_regressions": [
+            "synthetic",
+            "adversarial"
+          ],
+          "unsafe": [],
+          "timing_review": false,
+          "validation_gain_met": false
+        }
+      }
+    },
+    "c3": {
+      "sha256": "e44c8b35b022321b951b98bf70f824f48485a28b8876acbca22be7d00587905e",
+      "fixed_safety": {
+        "issues": [],
+        "target_misses": [],
+        "crashes": 0,
+        "nfz": 0,
+        "invalid": 0,
+        "errors": 0,
+        "max_cpu_ms": 624.19,
+        "max_init_cpu_ms": 16.28,
+        "max_wall_ms": 12.115
+      },
+      "fixed": {
+        "public": {
+          "count": 4,
+          "final": 641.76,
+          "avg": 659.94,
+          "min": 599.33,
+          "max": 686.33,
+          "median": 677.05,
+          "stddev": 35.3833901710958,
+          "worst": "pub_04_frontier_relay",
+          "best": "pub_01_valley_ops",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 367,
+          "total_orders": 605,
+          "recon_scanned": 3,
+          "recon_total": 3,
+          "coverage": 0.6066115702479339,
+          "max_init_cpu_ms": 12.52,
+          "max_cpu_ms": 389.46,
+          "max_wall_ms": 7.708
+        },
+        "synthetic": {
+          "count": 10,
+          "final": 572.45,
+          "avg": 612.72,
+          "min": 478.49,
+          "max": 681.03,
+          "median": 632.37,
+          "stddev": 59.643730097974256,
+          "worst": "syn_10_relay_outages",
+          "best": "syn_03_pad_famine",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 892,
+          "total_orders": 1707,
+          "recon_scanned": 10,
+          "recon_total": 10,
+          "coverage": 0.5225541886350322,
+          "max_init_cpu_ms": 16.28,
+          "max_cpu_ms": 624.19,
+          "max_wall_ms": 12.115
+        },
+        "adversarial": {
+          "count": 3,
+          "final": 537.1,
+          "avg": 543.61,
+          "min": 521.9,
+          "max": 576.46,
+          "median": 532.48,
+          "stddev": 23.624305751116225,
+          "worst": "adv_03_all_hubs_blackout_wave",
+          "best": "adv_01_min_budget_one_pad",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 223,
+          "total_orders": 540,
+          "recon_scanned": 5,
+          "recon_total": 5,
+          "coverage": 0.412962962962963,
+          "max_init_cpu_ms": 14.77,
+          "max_cpu_ms": 592.54,
+          "max_wall_ms": 10.098
+        }
+      },
+      "source": "experiments/c3_recon_detour.py",
+      "commit": "c96fcafa29b57f4f7e5197066effbdd3ce987b6e",
+      "harness": "480fa231e36dee17977ee34a0271f9aafa667d5b",
+      "development": {
+        "finals": [
+          529.26,
+          545.54,
+          522.36,
+          538.37,
+          538.61,
+          512.6,
+          539.34
+        ],
+        "mean": 532.297143,
+        "minimum": 445.39,
+        "p10": 476.15,
+        "worst_round": 512.6,
+        "diagnostic": [
+          {
+            "scenario": "round_1210049_combined",
+            "score": 415.12
+          }
+        ],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 1729.81,
+          "max_init_cpu_ms": 26.27,
+          "max_wall_ms": 35.6
+        },
+        "map_mean": 560.294082,
+        "official_passed": true,
+        "vs_base": {
+          "pool": "development",
+          "manifest": "cb94e32325021c35425957d029c21c523f2511b7ad7628fc8e71a26de9c268f4",
+          "revisions": [
+            "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+            "c96fcafa29b57f4f7e5197066effbdd3ce987b6e"
+          ],
+          "differences": [
+            -3.54,
+            6.62,
+            1.25,
+            2.72,
+            0.11,
+            -0.04,
+            -1.33
+          ],
+          "mean_gain": 0.827143,
+          "wins": 4,
+          "ties": 0,
+          "losses": 3,
+          "worst_group_delta": -3.54,
+          "worst_map_delta": [
+            -21.01,
+            "round_1210001_corridor"
+          ],
+          "p10_delta": 6.18,
+          "fixed_minimum_regressions": [],
+          "unsafe": [],
+          "timing_review": false,
+          "validation_gain_met": null
+        }
+      },
+      "validation": {
+        "finals": [
+          520.03,
+          534.55,
+          525.49,
+          521.71,
+          517.42,
+          524.06,
+          524.39,
+          554.03,
+          552.12,
+          540.66
+        ],
+        "mean": 531.446,
+        "minimum": 435.69,
+        "p10": 473.31,
+        "worst_round": 517.42,
+        "diagnostic": [],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 2012.48,
+          "max_init_cpu_ms": 26.52,
+          "max_wall_ms": 65.948
+        },
+        "map_mean": 560.812714,
+        "official_passed": true,
+        "vs_base": {
+          "pool": "validation",
+          "manifest": "9064abd539fc52952a88f577b88300927c694d3a86a59f133d4ff58ffc210f58",
+          "revisions": [
+            "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+            "c96fcafa29b57f4f7e5197066effbdd3ce987b6e"
+          ],
+          "differences": [
+            1.26,
+            11.67,
+            -0.27,
+            5.16,
+            0.04,
+            -2.27,
+            -2.03,
+            -2.14,
+            2.15,
+            2.68
+          ],
+          "mean_gain": 1.625,
+          "wins": 6,
+          "ties": 0,
+          "losses": 4,
+          "worst_group_delta": -2.27,
+          "worst_map_delta": [
+            -24.7,
+            "round_1310051_combined"
+          ],
+          "p10_delta": 19.95,
+          "fixed_minimum_regressions": [],
+          "unsafe": [],
+          "timing_review": false,
+          "validation_gain_met": false
+        }
+      }
+    },
+    "d1": {
+      "sha256": "9da6276e9ddf35564365632357ac464050056d2ab21f94aba965c3f8296d790c",
+      "fixed_safety": {
+        "issues": [],
+        "target_misses": [],
+        "crashes": 0,
+        "nfz": 0,
+        "invalid": 0,
+        "errors": 0,
+        "max_cpu_ms": 660.98,
+        "max_init_cpu_ms": 55.77,
+        "max_wall_ms": 12.564
+      },
+      "fixed": {
+        "public": {
+          "count": 4,
+          "final": 646.09,
+          "avg": 663.85,
+          "min": 604.63,
+          "max": 699.93,
+          "median": 675.425,
+          "stddev": 36.12261090715896,
+          "worst": "pub_04_frontier_relay",
+          "best": "pub_01_valley_ops",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 366,
+          "total_orders": 605,
+          "recon_scanned": 3,
+          "recon_total": 3,
+          "coverage": 0.6049586776859505,
+          "max_init_cpu_ms": 15.54,
+          "max_cpu_ms": 464.86,
+          "max_wall_ms": 6.01
+        },
+        "synthetic": {
+          "count": 10,
+          "final": 563.7,
+          "avg": 608.96,
+          "min": 458.09,
+          "max": 688.7,
+          "median": 634.22,
+          "stddev": 65.68666979684693,
+          "worst": "syn_10_relay_outages",
+          "best": "syn_03_pad_famine",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 889,
+          "total_orders": 1707,
+          "recon_scanned": 10,
+          "recon_total": 10,
+          "coverage": 0.520796719390744,
+          "max_init_cpu_ms": 55.77,
+          "max_cpu_ms": 645.79,
+          "max_wall_ms": 10.529
+        },
+        "adversarial": {
+          "count": 3,
+          "final": 525.15,
+          "avg": 534.45,
+          "min": 503.46,
+          "max": 577.72,
+          "median": 522.17,
+          "stddev": 31.535542910605933,
+          "worst": "adv_03_all_hubs_blackout_wave",
+          "best": "adv_01_min_budget_one_pad",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 219,
+          "total_orders": 540,
+          "recon_scanned": 5,
+          "recon_total": 5,
+          "coverage": 0.40555555555555556,
+          "max_init_cpu_ms": 14.22,
+          "max_cpu_ms": 660.98,
+          "max_wall_ms": 12.564
+        }
+      },
+      "source": "experiments/d1_standby_charge.py",
+      "commit": "sha256:9da6276e9ddf35564365632357ac464050056d2ab21f94aba965c3f8296d790c",
+      "harness": "480fa231e36dee17977ee34a0271f9aafa667d5b",
+      "development": {
+        "finals": [
+          534.42,
+          544.59,
+          528.43,
+          536.28,
+          525.59,
+          518.18,
+          532.52
+        ],
+        "mean": 531.43,
+        "minimum": 453.5,
+        "p10": 472.57,
+        "worst_round": 518.18,
+        "diagnostic": [
+          {
+            "scenario": "round_1210049_combined",
+            "score": 394.92
+          }
+        ],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 1010.43,
+          "max_init_cpu_ms": 14.01,
+          "max_wall_ms": 21.489
+        },
+        "map_mean": 558.562041,
+        "official_passed": true,
+        "vs_base": {
+          "pool": "development",
+          "manifest": "cb94e32325021c35425957d029c21c523f2511b7ad7628fc8e71a26de9c268f4",
+          "revisions": [
+            "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+            "sha256:9da6276e9ddf35564365632357ac464050056d2ab21f94aba965c3f8296d790c"
+          ],
+          "differences": [
+            1.62,
+            5.67,
+            7.32,
+            0.63,
+            -12.91,
+            5.54,
+            -8.15
+          ],
+          "mean_gain": -0.04,
+          "wins": 5,
+          "ties": 0,
+          "losses": 2,
+          "worst_group_delta": -12.91,
+          "worst_map_delta": [
+            -31.28,
+            "round_1210003_relay"
+          ],
+          "p10_delta": 2.6,
+          "fixed_minimum_regressions": [
+            "synthetic",
+            "adversarial"
+          ],
+          "unsafe": [],
+          "timing_review": false,
+          "validation_gain_met": null
+        }
+      },
+      "validation": {
+        "finals": [
+          510.85,
+          521.67,
+          524.98,
+          517.38,
+          520.53,
+          530.92,
+          515.85,
+          554.07,
+          546.33,
+          537.09
+        ],
+        "mean": 527.967,
+        "minimum": 419.23,
+        "p10": 461.95,
+        "worst_round": 510.85,
+        "diagnostic": [],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 881.98,
+          "max_init_cpu_ms": 15.96,
+          "max_wall_ms": 16.402
+        },
+        "map_mean": 556.939714,
+        "official_passed": true,
+        "vs_base": {
+          "pool": "validation",
+          "manifest": "9064abd539fc52952a88f577b88300927c694d3a86a59f133d4ff58ffc210f58",
+          "revisions": [
+            "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+            "sha256:9da6276e9ddf35564365632357ac464050056d2ab21f94aba965c3f8296d790c"
+          ],
+          "differences": [
+            -7.92,
+            -1.21,
+            -0.78,
+            0.83,
+            3.15,
+            4.59,
+            -10.57,
+            -2.1,
+            -3.64,
+            -0.89
+          ],
+          "mean_gain": -1.854,
+          "wins": 3,
+          "ties": 0,
+          "losses": 7,
+          "worst_group_delta": -10.57,
+          "worst_map_delta": [
+            -26.83,
+            "round_1310052_corridor"
+          ],
+          "p10_delta": 8.59,
+          "fixed_minimum_regressions": [
+            "synthetic",
+            "adversarial"
+          ],
+          "unsafe": [],
+          "timing_review": false,
+          "validation_gain_met": false
+        }
+      }
+    },
+    "d2": {
+      "sha256": "fec61fd41928a9f2cedc227f97d0f2fbf8a4d0db4f22b946bddb927b78eb3b31",
+      "fixed_safety": {
+        "issues": [],
+        "target_misses": [],
+        "crashes": 0,
+        "nfz": 0,
+        "invalid": 0,
+        "errors": 0,
+        "max_cpu_ms": 639.36,
+        "max_init_cpu_ms": 15.23,
+        "max_wall_ms": 29.333
+      },
+      "fixed": {
+        "public": {
+          "count": 4,
+          "final": 641.76,
+          "avg": 659.94,
+          "min": 599.33,
+          "max": 686.33,
+          "median": 677.05,
+          "stddev": 35.3833901710958,
+          "worst": "pub_04_frontier_relay",
+          "best": "pub_01_valley_ops",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 367,
+          "total_orders": 605,
+          "recon_scanned": 3,
+          "recon_total": 3,
+          "coverage": 0.6066115702479339,
+          "max_init_cpu_ms": 15.23,
+          "max_cpu_ms": 400.25,
+          "max_wall_ms": 8.392
+        },
+        "synthetic": {
+          "count": 10,
+          "final": 569.69,
+          "avg": 608.77,
+          "min": 478.49,
+          "max": 690.74,
+          "median": 624.7349999999999,
+          "stddev": 57.84494709998446,
+          "worst": "syn_10_relay_outages",
+          "best": "syn_03_pad_famine",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 891,
+          "total_orders": 1707,
+          "recon_scanned": 10,
+          "recon_total": 10,
+          "coverage": 0.5219683655536028,
+          "max_init_cpu_ms": 15.17,
+          "max_cpu_ms": 639.36,
+          "max_wall_ms": 29.333
+        },
+        "adversarial": {
+          "count": 3,
+          "final": 536.46,
+          "avg": 542.71,
+          "min": 521.9,
+          "max": 573.74,
+          "median": 532.48,
+          "stddev": 22.36492690700231,
+          "worst": "adv_03_all_hubs_blackout_wave",
+          "best": "adv_01_min_budget_one_pad",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 221,
+          "total_orders": 540,
+          "recon_scanned": 5,
+          "recon_total": 5,
+          "coverage": 0.40925925925925927,
+          "max_init_cpu_ms": 14.26,
+          "max_cpu_ms": 584.54,
+          "max_wall_ms": 10.417
+        }
+      },
+      "source": "experiments/d2_relay.py",
+      "commit": "sha256:fec61fd41928a9f2cedc227f97d0f2fbf8a4d0db4f22b946bddb927b78eb3b31",
+      "harness": "480fa231e36dee17977ee34a0271f9aafa667d5b",
+      "development": {
+        "finals": [
+          532.8,
+          538.91,
+          522.7,
+          535.65,
+          536.94,
+          512.64,
+          540.67
+        ],
+        "mean": 531.472857,
+        "minimum": 445.39,
+        "p10": 469.97,
+        "worst_round": 512.64,
+        "diagnostic": [
+          {
+            "scenario": "round_1210049_combined",
+            "score": 412.26
+          }
+        ],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 1135.64,
+          "max_init_cpu_ms": 14.48,
+          "max_wall_ms": 25.342
+        },
+        "map_mean": 560.335102,
+        "official_passed": true,
+        "vs_base": {
+          "pool": "development",
+          "manifest": "cb94e32325021c35425957d029c21c523f2511b7ad7628fc8e71a26de9c268f4",
+          "revisions": [
+            "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+            "sha256:fec61fd41928a9f2cedc227f97d0f2fbf8a4d0db4f22b946bddb927b78eb3b31"
+          ],
+          "differences": [
+            0.0,
+            -0.01,
+            1.59,
+            0.0,
+            -1.56,
+            0.0,
+            0.0
+          ],
+          "mean_gain": 0.002857,
+          "wins": 1,
+          "ties": 4,
+          "losses": 2,
+          "worst_group_delta": -1.56,
+          "worst_map_delta": [
+            -3.91,
+            "round_1210032_combined"
+          ],
+          "p10_delta": 0.0,
+          "fixed_minimum_regressions": [],
+          "unsafe": [],
+          "timing_review": false,
+          "validation_gain_met": null
+        }
+      },
+      "validation": {
+        "finals": [
+          518.77,
+          522.88,
+          525.76,
+          516.55,
+          517.38,
+          526.33,
+          525.09,
+          556.17,
+          549.97,
+          537.98
+        ],
+        "mean": 529.688,
+        "minimum": 435.69,
+        "p10": 453.36,
+        "worst_round": 516.55,
+        "diagnostic": [],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 937.51,
+          "max_init_cpu_ms": 17.2,
+          "max_wall_ms": 16.519
+        },
+        "map_mean": 559.076857,
+        "official_passed": true,
+        "vs_base": {
+          "pool": "validation",
+          "manifest": "9064abd539fc52952a88f577b88300927c694d3a86a59f133d4ff58ffc210f58",
+          "revisions": [
+            "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+            "sha256:fec61fd41928a9f2cedc227f97d0f2fbf8a4d0db4f22b946bddb927b78eb3b31"
+          ],
+          "differences": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.33,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_gain": -0.133,
+          "wins": 0,
+          "ties": 9,
+          "losses": 1,
+          "worst_group_delta": -1.33,
+          "worst_map_delta": [
+            -3.31,
+            "round_1310045_combined"
+          ],
+          "p10_delta": 0.0,
+          "fixed_minimum_regressions": [],
+          "unsafe": [],
+          "timing_review": false,
+          "validation_gain_met": false
+        }
+      }
+    },
+    "d3": {
+      "sha256": "603e47eaef3a9e32a8097448f28bf01ddf76c0a821aae305655fb9bd4dcc3db1",
+      "fixed_safety": {
+        "issues": [],
+        "target_misses": [],
+        "crashes": 0,
+        "nfz": 0,
+        "invalid": 0,
+        "errors": 0,
+        "max_cpu_ms": 610.94,
+        "max_init_cpu_ms": 15.09,
+        "max_wall_ms": 10.399
+      },
+      "fixed": {
+        "public": {
+          "count": 4,
+          "final": 634.99,
+          "avg": 655.8,
+          "min": 586.44,
+          "max": 707.21,
+          "median": 664.78,
+          "stddev": 45.6767519505273,
+          "worst": "pub_04_frontier_relay",
+          "best": "pub_03_cold_chain_surge",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 363,
+          "total_orders": 605,
+          "recon_scanned": 3,
+          "recon_total": 3,
+          "coverage": 0.6,
+          "max_init_cpu_ms": 14.18,
+          "max_cpu_ms": 417.24,
+          "max_wall_ms": 5.643
+        },
+        "synthetic": {
+          "count": 10,
+          "final": 550.19,
+          "avg": 591.84,
+          "min": 453.03,
+          "max": 665.32,
+          "median": 604.04,
+          "stddev": 61.662246018126865,
+          "worst": "syn_10_relay_outages",
+          "best": "syn_03_pad_famine",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 861,
+          "total_orders": 1707,
+          "recon_scanned": 10,
+          "recon_total": 10,
+          "coverage": 0.5043936731107206,
+          "max_init_cpu_ms": 14.46,
+          "max_cpu_ms": 610.94,
+          "max_wall_ms": 10.399
+        },
+        "adversarial": {
+          "count": 3,
+          "final": 526.09,
+          "avg": 528.88,
+          "min": 519.59,
+          "max": 535.22,
+          "median": 531.82,
+          "stddev": 6.711762477587803,
+          "worst": "adv_01_min_budget_one_pad",
+          "best": "adv_02_nfz_corridor_wall",
+          "errors": 0,
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "delivered": 226,
+          "total_orders": 540,
+          "recon_scanned": 5,
+          "recon_total": 5,
+          "coverage": 0.4185185185185185,
+          "max_init_cpu_ms": 15.09,
+          "max_cpu_ms": 428.14,
+          "max_wall_ms": 8.44
+        }
+      },
+      "source": "experiments/d3_fleet.py",
+      "commit": "sha256:603e47eaef3a9e32a8097448f28bf01ddf76c0a821aae305655fb9bd4dcc3db1",
+      "harness": "480fa231e36dee17977ee34a0271f9aafa667d5b",
+      "development": {
+        "finals": [
+          526.09,
+          542.48,
+          523.39,
+          506.47,
+          533.61,
+          502.05,
+          536.38
+        ],
+        "mean": 524.352857,
+        "minimum": 438.35,
+        "p10": 469.82,
+        "worst_round": 502.05,
+        "diagnostic": [
+          {
+            "scenario": "round_1210049_combined",
+            "score": 412.26
+          }
+        ],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 816.49,
+          "max_init_cpu_ms": 15.67,
+          "max_wall_ms": 16.977
+        },
+        "map_mean": 551.358163,
+        "official_passed": true,
+        "vs_base": {
+          "pool": "development",
+          "manifest": "cb94e32325021c35425957d029c21c523f2511b7ad7628fc8e71a26de9c268f4",
+          "revisions": [
+            "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+            "sha256:603e47eaef3a9e32a8097448f28bf01ddf76c0a821aae305655fb9bd4dcc3db1"
+          ],
+          "differences": [
+            -6.71,
+            3.56,
+            2.28,
+            -29.18,
+            -4.89,
+            -10.59,
+            -4.29
+          ],
+          "mean_gain": -7.117143,
+          "wins": 2,
+          "ties": 0,
+          "losses": 5,
+          "worst_group_delta": -29.18,
+          "worst_map_delta": [
+            -104.47,
+            "round_1210036_freight"
+          ],
+          "p10_delta": -0.15,
+          "fixed_minimum_regressions": [
+            "public",
+            "synthetic",
+            "adversarial"
+          ],
+          "unsafe": [],
+          "timing_review": false,
+          "validation_gain_met": null
+        }
+      },
+      "validation": {
+        "finals": [
+          500.85,
+          514.34,
+          524.29,
+          514.13,
+          505.32,
+          518.19,
+          528.88,
+          527.0,
+          543.4,
+          506.12
+        ],
+        "mean": 518.252,
+        "minimum": 386.05,
+        "p10": 460.93,
+        "worst_round": 500.85,
+        "diagnostic": [],
+        "safety": {
+          "issues": [],
+          "target_misses": [],
+          "crashes": 0,
+          "nfz": 0,
+          "invalid": 0,
+          "errors": 0,
+          "max_cpu_ms": 898.3,
+          "max_init_cpu_ms": 18.16,
+          "max_wall_ms": 15.689
+        },
+        "map_mean": 549.109286,
+        "official_passed": true,
+        "vs_base": {
+          "pool": "validation",
+          "manifest": "9064abd539fc52952a88f577b88300927c694d3a86a59f133d4ff58ffc210f58",
+          "revisions": [
+            "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+            "sha256:603e47eaef3a9e32a8097448f28bf01ddf76c0a821aae305655fb9bd4dcc3db1"
+          ],
+          "differences": [
+            -17.92,
+            -8.54,
+            -1.47,
+            -2.42,
+            -12.06,
+            -8.14,
+            2.46,
+            -29.17,
+            -6.57,
+            -31.86
+          ],
+          "mean_gain": -11.569,
+          "wins": 1,
+          "ties": 0,
+          "losses": 9,
+          "worst_group_delta": -31.86,
+          "worst_map_delta": [
+            -76.0,
+            "round_1310013_cold_chain"
+          ],
+          "p10_delta": 7.57,
+          "fixed_minimum_regressions": [
+            "public",
+            "synthetic",
+            "adversarial"
+          ],
+          "unsafe": [],
+          "timing_review": false,
+          "validation_gain_met": false
+        }
+      }
+    }
+  }
+}

@@ -1,10 +1,13 @@
 """Regression checks for the saved M4 evidence and the QA tools."""
+import csv
 import json
+import statistics
 import unittest
 from pathlib import Path
 
 from runs.qa_drill import drill
 from tools import sweep, visualize
+from skyfleet.scoring import aggregate_round_scores
 
 RUNS = Path(__file__).resolve().parent
 
@@ -49,6 +52,59 @@ class SweepTests(unittest.TestCase):
         series["Baseline"]["public"].popitem()
         with self.assertRaisesRegex(ValueError, "different public maps"):
             visualize.compare(series)
+
+
+class SprintTests(unittest.TestCase):
+    def test_frozen_rounds_and_paired_gains(self):
+        report = read("sprint/report.json")
+        with (RUNS / "sprint/scores.csv").open(encoding="utf-8") as stream:
+            rows = list(csv.DictReader(stream))
+        with (RUNS.parent / "scripts/sprint/cases.csv").open(encoding="utf-8-sig") as stream:
+            frozen = list(csv.DictReader(stream))
+        keys = ("suite", "group", "scenario", "scenario_hash")
+        self.assertEqual([tuple(r[k] for k in keys) for r in rows[17:]],
+                         [tuple(r[k] for k in keys) for r in frozen])
+        for name, data in report["controllers"].items():
+            for suite, summary in data["fixed"].items():
+                scores = [float(r[name]) for r in rows if r["suite"] == suite]
+                self.assertEqual(aggregate_round_scores(scores)["final_score"], summary["final"])
+            for suite, count in (("development", 7), ("validation", 10)):
+                result = data[suite]
+                groups = [[float(r[name]) for r in rows if r["suite"] == suite
+                           and r["group"] == str(i)] for i in range(1, count + 1)]
+                self.assertTrue(all(len(g) == 7 for g in groups))
+                finals = [aggregate_round_scores(g)["final_score"] for g in groups]
+                self.assertEqual(result["finals"], finals)
+                self.assertAlmostEqual(result["mean"], statistics.mean(finals), places=6)
+                self.assertEqual(result["p10"], sorted(x for g in groups for x in g)[(7*count-1)//10])
+                if name != "base":
+                    base = report["controllers"]["base"][suite]["finals"]
+                    delta = [round(b-a, 2) for a, b in zip(base, finals)]
+                    pair = result["vs_base"]
+                    self.assertEqual(pair["differences"], delta)
+                    self.assertEqual(pair["wins"], sum(x > 0 for x in delta))
+                    self.assertAlmostEqual(pair["mean_gain"], statistics.mean(delta), places=6)
+
+    def test_frontier_recording_cues(self):
+        a, b = [read(f"sprint/{slot}_pub04.json") for slot in ("base", "final")]
+        for key in ("scenario_id", "seed", "hubs", "engine_version"):
+            self.assertEqual(a[key], b[key])
+        for replay, scan, score in ((a, 40, 100.22), (b, 41, 599.33)):
+            self.assertEqual([f["tick"] for f in replay["frames"]], list(range(240)))
+            self.assertEqual(replay["final_score"]["total_score"], score)
+            self.assertEqual([(e["tick"], e["revealed_count"]) for e in replay["events"]
+                              if e["type"] == "RECON_SCAN"], [(scan, 8)])
+        for tick, drone, cargo, team_times, starter_times in (
+                (45, "D08_S", ["HO004", "HO007"], [53, 56], [62, 65]),
+                (51, "D06_R", ["HO001", "HO003"], [64, 67], [70, 79])):
+            pickup = next(d for d in b["frames"][tick]["drones"] if d["id"] == drone)
+            self.assertEqual((pickup["debug_label"], pickup["cargo"]), ("pair CRITICAL", cargo))
+            for replay, times in ((a, starter_times), (b, team_times)):
+                drops = {e["order_id"]: e for e in replay["events"] if e["type"] == "DELIVERY"}
+                self.assertEqual([drops[o]["tick"] for o in cargo], times)
+                self.assertTrue(all(drops[o]["ontime"] == (replay is b or tick == 45) for o in cargo))
+                if replay is b:
+                    self.assertTrue(all(drops[o]["drone_id"] == drone for o in cargo))
 
 
 class ReplayTests(unittest.TestCase):
