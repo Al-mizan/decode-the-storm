@@ -31,7 +31,7 @@
 
 | Window | Milestone | Exit Gate |
 |---|---|---|
-| `18:00 – 18:25` | **Setup & Baseline (DONE!)** | Fork `Al-mizan/decode-the-storm` checked out, `SPEC_SHEET.md` + `DAY_OF_PROMPTS.md` filled, `bench.py` runs `skyfleet` across public + synthetic |
+| `18:00 – 18:25` | **Setup & Baseline (DONE!)** | Fork `Al-mizan/decode-the-storm-JU_Token_Sesh` checked out, `SPEC_SHEET.md` + `DAY_OF_PROMPTS.md` filled, `bench.py` runs `skyfleet` across public + synthetic |
 | `18:25 – 19:00` | **`v1` Zero-Crash Core (`M3`) + 10 Private-Proxy Maps (`M2`/`M4`)** | `crashes == 0`, `nfz == 0`, `invalid == 0`, huge jump over `151.51` |
 | `19:00 – 20:15` | **`v2` Batching + Recon + Relay + Wind/Surge Forecast** | Clear lift on `synthetic` `0.70*Avg + 0.30*Min` (not just public!) |
 | `20:15 – 21:15` | **Worst-Map Hardening & Unseen-Seed Sweep (`M4` + `M3`)** | Fix worst synthetic/adversarial maps (`Min` = 30% of Private!); cut brittle tweaks |

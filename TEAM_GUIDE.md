@@ -1,6 +1,6 @@
 # TEAM_GUIDE.md — Team Workflow for Decode the Storm (Forked Repo)
 
-This repository is the team fork (`Al-mizan/decode-the-storm`) of `tahfimism/decode-the-storm` (Engine `2.1.0`).
+This repository is the team fork (`Al-mizan/decode-the-storm-JU_Token_Sesh`) of `tahfimism/decode-the-storm` (Engine `2.1.0`).
 **Official files (`skyfleet/`, `scenarios/`, `run.py`, `bot.py`, `viewer/`, `README.md`, `docs/{API_REFERENCE,DEBUGGING_AND_TOOLING,RULES_AND_SCORING}.md`, `Decode_the_Storm_Final_Round_Guide.pdf`) are kept 100% untouched.**
 
 - **Single submission file:** `submissions/team_bot.py` → packaged to `dist/<team_code>.py`
