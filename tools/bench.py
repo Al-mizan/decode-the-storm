@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Official-engine benchmark wrapper across public, synthetic, and adversarial suites.
 
-Reuses `run.py`'s exact sandboxed `_load_controller_class` & `_run_single_scenario`
-so every score, crash, NFZ violation, invalid action, and timing matches the judging engine.
+Reuses the official sandbox loader, scenario runner and scoring functions.
+The worker records a timestamp around decide() so a stuck bot can be stopped.
 """
 
 from __future__ import annotations
@@ -10,8 +10,10 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import multiprocessing
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -23,21 +25,23 @@ from skyfleet.scoring import aggregate_round_scores  # noqa: E402
 from skyfleet.security import validate_bot_source  # noqa: E402
 
 
+def public_maps(root: Path) -> list[Path]:
+    paths = sorted((root / "scenarios").glob("*.json"))
+    if len(paths) != 4:
+        raise ValueError(f"Expected 4 official public maps, found {len(paths)}.")
+    return paths
+
+
 def list_suite_paths(suite: str) -> list[tuple[str, Path]]:
-    mapping = {
-        "public": ROOT / "scenarios",
-        "synthetic": ROOT / "synthetic_scenarios" / "synthetic",
-        "adversarial": ROOT / "synthetic_scenarios" / "adversarial",
-    }
     suites = ("public", "synthetic", "adversarial") if suite == "all" else (suite,)
     out: list[tuple[str, Path]] = []
     for s in suites:
-        paths = sorted(mapping[s].glob("*.json"))
-        if s == "public" and len(paths) != 4:
-            raise ValueError(f"Expected 4 official public maps, found {len(paths)}.")
+        paths = public_maps(ROOT) if s == "public" else sorted((ROOT / "synthetic_scenarios" / s).glob("*.json"))
         if not paths or (s == "synthetic" and len(paths) < 7):
             raise ValueError(f"Incomplete {s} suite ({len(paths)} maps). Run tools/stress_gen.py.")
         out.extend((s, path) for path in paths)
+    if suite == "all" and sum(s != "public" for s, _ in out) < 10:
+        raise ValueError("Expected at least 10 private-proxy maps. Run tools/stress_gen.py.")
     return out
 
 
@@ -51,6 +55,76 @@ def timing_error(result: dict[str, Any]) -> str:
         f"{key}={result[key]} exceeds {limit} ms"
         for key, limit in limits if result[key] > limit
     )
+
+
+class TickTimeout(TimeoutError):
+    def __init__(self, elapsed_ms: float):
+        self.elapsed_ms = round(elapsed_ms, 3)
+        super().__init__(f"max_tick_ms={self.elapsed_ms} exceeds {official_run.MAX_TICK_WALL_MS} ms")
+
+
+def _run_map(snapshot, path, tag, tick_start, output):
+    """Run one map in isolation. Only the official runner measures CPU and scores."""
+    try:
+        cls, _, module, load_ms = official_run._load_controller_class(
+            snapshot, sandboxed=True, suppress_output=True
+        )
+
+        class WatchedController:
+            def __init__(self, config):
+                self.controller = cls(config)
+                if hasattr(self.controller, "select_fleet"):
+                    self.select_fleet = self.controller.select_fleet
+
+            def decide(self, state):
+                tick_start.value = time.perf_counter()
+                try:
+                    return self.controller.decide(state)
+                finally:
+                    tick_start.value = -1  # Between ticks, past initialization.
+
+        result = official_run._run_single_scenario(
+            WatchedController, path, record_replay=False, team_name=tag,
+            bot_mod=module, load_cpu_ms=load_ms, suppress_output=True,
+        )
+        output.send(result)
+    except Exception as exc:
+        output.send(f"{type(exc).__name__}: {exc}")
+    finally:
+        output.close()
+
+
+def run_map(snapshot: Path, path: Path, tag: str) -> dict[str, Any]:
+    # The official runner only reports elapsed times after the last tick.
+    # A separate process lets us stop even an infinite loop inside decide().
+    ctx = multiprocessing.get_context("spawn")
+    tick_start = ctx.RawValue("d", 0)
+    reader, writer = ctx.Pipe(duplex=False)
+    worker = ctx.Process(target=_run_map, args=(snapshot, path, tag, tick_start, writer))
+    worker.start()
+    writer.close()
+    started = time.perf_counter()
+    try:
+        while not reader.poll(0.05):
+            now = time.perf_counter()
+            tick = tick_start.value
+            if tick > 0 and (now - tick) * 1000 > official_run.MAX_TICK_WALL_MS:
+                raise TickTimeout((now - tick) * 1000)
+            # This local guard applies only before the first decision. The
+            # official limits for startup and total decisions are CPU limits.
+            if tick == 0 and now - started > 60:
+                raise TimeoutError("benchmark worker stalled before its first tick for 60 seconds")
+        result = reader.recv()
+        if isinstance(result, str):
+            raise RuntimeError(result)
+        return result
+    finally:
+        reader.close()
+        worker.join(0.1)
+        if worker.is_alive():
+            worker.terminate()
+            worker.join()
+        worker.close()
 
 
 def summarize_suite(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -116,19 +190,7 @@ def benchmark(bot_path: Path, snapshot: Path, items: list[tuple[str, Path]], tag
 
     for suite_name, path in items:
         try:
-            # As in run.py --check, module globals must not leak across maps.
-            cls, _, bot_mod, load_cpu_ms = official_run._load_controller_class(
-                snapshot, sandboxed=True, suppress_output=True
-            )
-            res = official_run._run_single_scenario(
-                cls,
-                path,
-                record_replay=False,
-                team_name=tag,
-                bot_mod=bot_mod,
-                load_cpu_ms=load_cpu_ms,
-                suppress_output=True,
-            )
+            res = run_map(snapshot, path, tag)
             sc = res["score"]
             comp = sc["components"]
             st = sc["stats"]
@@ -174,7 +236,7 @@ def benchmark(bot_path: Path, snapshot: Path, items: list[tuple[str, Path]], tag
                 "invalid": 0,
                 "init_cpu_ms": 0.0,
                 "cpu_ms": 0.0,
-                "max_wall_ms": 0.0,
+                "max_wall_ms": exc.elapsed_ms if isinstance(exc, TickTimeout) else 0.0,
                 "error": f"{type(exc).__name__}: {exc}",
             }
         rows.append(row)

@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from skyfleet.security import validate_bot_source  # noqa: E402
+from tools.bench import public_maps  # noqa: E402
 
 
 def main() -> int:
@@ -46,6 +47,14 @@ def main() -> int:
             print(f"  - {err}", file=sys.stderr)
         return 1
     print("[pack] AST security validation PASSED.", flush=True)
+
+    if args.verify:
+        # run.py --all accepts any nonempty set, even an incomplete checkout.
+        try:
+            public_maps(ROOT)
+        except ValueError as exc:
+            print(f"[pack] {exc}", file=sys.stderr)
+            return 1
 
     dist_dir = ROOT / "dist"
     dist_dir.mkdir(parents=True, exist_ok=True)

@@ -2,7 +2,7 @@
 """Private-proxy scenario generator matching exact Decode the Storm v2.1 JSON schema.
 
 Creates engine-valid scenarios under:
-  - synthetic_scenarios/synthetic/   (8 private-proxy archetypes)
+  - synthetic_scenarios/synthetic/   (10 private-proxy archetypes)
   - synthetic_scenarios/adversarial/ (3 stress maps)
 
 Never modifies scenarios/ or removes user-created maps.
@@ -228,7 +228,9 @@ def build_scenario(
         oy = round(rng.uniform(45.0, 955.0), 1)
         closest = min(hubs, key=lambda h: math.hypot(ox - h["x"], oy - h["y"]))
         relay = rng.random() < relay_prob and len(hubs) >= 2
-        if relay and spoke_relay:
+        burst = heavy_bursts and i < 24
+        transfer = relay and spoke_relay and not burst
+        if transfer:
             # Hubs after the central transfer hub are spokes. Send light
             # consignments from one spoke past the center toward the opposite side.
             center = hubs[0]
@@ -249,7 +251,7 @@ def build_scenario(
         else:
             prio = "STANDARD"
 
-        if relay and spoke_relay:
+        if transfer:
             weight = round(rng.uniform(1.5, 5.0), 1)
         elif rng.random() < heavy_prob:
             weight = round(rng.uniform(7.6, 13.8), 1)
@@ -257,7 +259,7 @@ def build_scenario(
             weight = round(rng.uniform(1.0, 7.4), 1)
 
         spawn = rng.randint(0, 195)
-        if heavy_bursts and i < 24:
+        if burst:
             # Three waves of eight Heavy-only requests, each at one depot.
             wave = i // 8
             hub = hubs[wave % len(hubs)]
@@ -265,7 +267,7 @@ def build_scenario(
             weight = round(rng.uniform(8.0, 14.0), 1)
             ox = round(hub["x"] + rng.uniform(-175, 175), 1)
             oy = round(hub["y"] + rng.uniform(-175, 175), 1)
-        base_dl = rng.randint(42 if relay and spoke_relay else 28, 62)
+        base_dl = rng.randint(42 if transfer else 28, 62)
         dl = min(238, spawn + max(16, round(base_dl * tight_deadline_mult)))
         exp = dl + rng.randint(20, 38)
         perish = rng.random() < perish_prob
@@ -355,6 +357,22 @@ def make_synthetic_suite(base_seed: int = 1000) -> list[dict[str, Any]]:
             hub_specs=[("H1", "West", 200, 500, 3), ("H2", "North", 620, 200, 2),
                        ("H3", "South", 660, 800, 2)],
             budget=980, n_orders=205, max_wind=18, n_recon=2, hidden_per_recon=12, late_recon=True,
+        ),
+        build_scenario(
+            "syn_09_isolated_depots", "Isolated Depots", "archipelago", base_seed + 9,
+            hub_specs=[("Pier", "Pier", 200, 245, 1), ("Quay", "Quay", 780, 270, 1),
+                       ("Basin", "Basin", 480, 795, 1)],
+            budget=690, n_orders=155, n_recon=0, max_wind=21, n_surges=2,
+            heavy_bursts=True, relay_prob=0.08, blackout_plan=[(0, 25, 55), (1, 60, 46), (2, 145, 48)],
+        ),
+        build_scenario(
+            "syn_10_relay_outages", "Relay Under Blackout", "mountain_frontier", base_seed + 10,
+            hub_specs=[("Junction", "Junction", 500, 500, 1), ("Pass", "Pass", 175, 500, 1),
+                       ("Ridge", "Ridge", 705, 215, 2), ("Vale", "Vale", 700, 790, 1)],
+            budget=740, n_orders=182, max_wind=22, n_storms=3, n_surges=2,
+            spoke_relay=True, relay_prob=0.50, heavy_bursts=True, perish_prob=0.55,
+            blackout_plan=[(0, 40, 49), (1, 70, 45), (0, 150, 42), (2, 174, 35)],
+            late_recon=True, hidden_per_recon=12,
         ),
     ]
 
