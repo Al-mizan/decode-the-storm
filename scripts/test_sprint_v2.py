@@ -132,24 +132,26 @@ class PriorityTests(unittest.TestCase):
         # Heavy wins the ratio tie despite having more absolute battery than the Runner.
         for d, ratio in zip(sim.drones, (0.25, 0.25, 0.30, 0.5, 0.5)):
             d["battery"] = ratio * d["max_battery"]
-        a, b, c, d, e = sim.drones
+        sender, receiver, charger, standby, returning = sim.drones
         requests = [action(x, "CHARGE", hub_id="A") for x in reversed(sim.drones)]
         self.step(sim, requests)
         self.assertEqual([x["status"] for x in sim.drones], ["CHARGING"] + ["WAITING_PAD"] * 4)
         self.step(sim, requests)
         self.assertEqual([x["status"] for x in sim.drones],
                          ["WAITING_PAD", "CHARGING"] + ["WAITING_PAD"] * 3)
-        self.step(sim, [cargo(a, "P")])
+        self.step(sim, [cargo(sender, "P")])
         self.assertTrue(all(h["power_status"] == "OUTAGE" for h in sim.get_observation()["hubs"]))
-        before = c["battery"]
-        self.step(sim, [cargo(b, "P"), cargo(a, "P", kind="UNLOAD"), action(c, "CHARGE", hub_id="A")])
-        self.assertEqual((b["cargo"], c["battery"], c["status"]), (["P"], before, "NO_POWER"))
+        before = charger["battery"]
+        self.step(sim, [cargo(receiver, "P"), cargo(sender, "P", kind="UNLOAD"),
+                        action(charger, "CHARGE", hub_id="A")])
+        self.assertEqual(receiver["cargo"], ["P"])
+        self.assertEqual((charger["battery"], charger["status"]), (before, "NO_POWER"))
         self.assertEqual(sim._order_map["P"]["first_loaded_tick"], 2)
         self.assertAlmostEqual(sim._live_freshness(sim._order_map["P"]), 0.9)
-        e.update(x=132, battery=2.5)
+        returning.update(x=132, battery=2.5)
         self.play(sim, SkyFleetController(sim.get_init_config()))
-        self.assertTrue(sim._is_at_hub(e))
-        self.assertEqual(d["status"], "DOCKED")
+        self.assertTrue(sim._is_at_hub(returning))
+        self.assertEqual(standby["status"], "DOCKED")
         self.assertEqual(sim.hubs[0]["occupied_pads"], 0)
 
     def test_05_engine_invalid_actions(self):
