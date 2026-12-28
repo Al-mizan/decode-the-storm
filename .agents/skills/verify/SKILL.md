@@ -17,7 +17,7 @@ python3 .agents/skills/verify/release.py --revision 46cd17b
 
 [The release check](release.py) runs the following steps in order and exits nonzero on failure.
 
-1. Compare `submissions/team_bot.py` with the selected commit, allowing checkout line endings. Check the tracked engine, scenarios and harness against the integrated checkout and verify skill parity.
+1. Compare `submissions/team_bot.py` with the selected commit, allowing checkout line endings. Reject conflicting package bytes before simulation. Check the tracked engine, scenarios and harness against the integrated checkout and verify skill parity.
 2. Test one snapshot using the official `run.py --check --all` sandbox and deterministic replay checks.
 3. Run M2's benchmark on all 4 public, 10 synthetic and 3 adversarial maps. Require one result per map.
 4. Repeat M4's 30 published cases in a separate temporary directory. Verify their seeds and the controller hash. Keep blind inputs separate and preserve `runs/qa`.
@@ -34,6 +34,6 @@ python3 run.py --bot submissions/team_bot.py --check --all
 python3 tools/bench.py --bot submissions/team_bot.py --suite all --tag development
 ```
 
-Use a distinct tag per experiment. For an optional quick sweep, set a separate `--out` directory and use development seeds, for example `python3 tools/sweep.py --bot submissions/team_bot.py --seeds 15 --base-seed 620000 --out /tmp/skyfleet-dev`. Default sweep output would overwrite M4's tracked reports.
+Use a distinct tag per experiment. For an optional quick sweep, set a separate `--out` directory and use development seeds, for example `python3 tools/sweep.py --bot submissions/team_bot.py --seeds 15 --base-seed 620000 --out /tmp/skyfleet-dev`. Omitting `--out` creates a unique folder in `runs/sweeps/`. Existing sweep reports are protected.
 
 Keep official sources read-only. Report each suite's Final, mean, minimum, safety counts, maximum total decision CPU and maximum tick wall time. Record rejected trials and any regression in [the decision log](../../../docs/DECISION_LOG.md).

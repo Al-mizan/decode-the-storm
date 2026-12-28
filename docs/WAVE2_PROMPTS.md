@@ -1,5 +1,7 @@
 # WAVE2_PROMPTS.md — Locked Parallel Optimization Prompts (`19:45 – 22:00`)
 
+> **Historical prompts.** The [final plan](../FINAL_SPRINT_PLAN_V2.md#which-rules-apply) supersedes the promotion instructions below. The 40-map result is a diagnostic. Use the [paired checks](../experiments/VALIDATION.md) for research. The release stays on `46cd17b`, and both blind sets stay sealed.
+
 > **Architecture (ADR-0001):** `submissions/team_bot.py` is the **Champion** (merged by `M1` only). Everyone experiments in isolated **Challenger** copies under `experiments/<owner>_<idea>.py`.
 > **Frozen Promotion Gate (`n=40`, `base_seed=90000`):**
 > - Current Champion **`v1` baseline:** **`FINAL = 528.63`** (`Avg = 548.35`, `Min = 482.64`, worst = `unseen_90035_urban_night`)

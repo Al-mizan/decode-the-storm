@@ -1,12 +1,16 @@
 """Regression checks for the saved M4 evidence and the QA tools."""
 import csv
+import hashlib
 import json
 import statistics
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from runs.qa_drill import drill
-from tools import sweep, visualize
+from runs.wave2_compare import safety, save_checked
+from tools import bench, sweep, visualize
 from skyfleet.scoring import aggregate_round_scores
 
 RUNS = Path(__file__).resolve().parent
@@ -36,6 +40,23 @@ class SweepTests(unittest.TestCase):
             dict(score=0, error="Tick timeout", seed=2, scenario="b")])
         self.assertEqual((result["errors"], result["worst_seed"], result["final_score"]), (1, 2, 35))
 
+    def test_unsafe_report_is_kept_but_fails_check(self):
+        rows = [dict(scenario="unsafe", total_score=500, error="", crashes=1, nfz=0, invalid=0,
+                     init_cpu_ms=5, cpu_ms=100, max_wall_ms=2)]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "fixed.json"
+            with self.assertRaisesRegex(ValueError, "unsafe"):
+                save_checked(path, dict(results=rows), safety(rows))
+            self.assertEqual(json.loads(path.read_bytes())["results"], rows)
+
+    def test_sweep_refuses_to_overwrite_results(self):
+        with tempfile.TemporaryDirectory() as folder:
+            previous = Path(folder) / "sweep.csv"
+            previous.write_text("saved")
+            with patch("sys.argv", ["sweep", "--out", folder]), patch("sys.stderr"), self.assertRaises(SystemExit):
+                sweep.main()
+            self.assertEqual(previous.read_text(), "saved")
+
     def test_rebuild_summary_and_worst_map(self):
         for folder in ("qa/", "qa/baseline/"):
             report = read(folder + "sweep.json")
@@ -53,11 +74,43 @@ class SweepTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different public maps"):
             visualize.compare(series)
 
+    def test_chart_requires_current_bytes_and_harness(self):
+        rows = [dict(suite=s, scenario=p.stem, scenario_hash=bench.digest(p.read_bytes()), total_score=1)
+                for s, p in bench.list_suite_paths("all", complete=True)]
+        report = dict(results=rows, suite_fingerprint=bench.suite_hash(rows),
+                      engine_fingerprint=bench.ENGINE, benchmark_version=bench.VERSION,
+                      limits_ms=bench.LIMITS, sandboxed=True)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "scores.json"
+            path.write_text(json.dumps(report))
+            self.assertEqual(len(visualize.read_series(path)["public"]), 4)
+            for key in ("engine_fingerprint", "benchmark_version", "suite_fingerprint", "limits_ms", "sandboxed"):
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    path.write_text(json.dumps({**report, key: None}))
+                    visualize.read_series(path)
+            # A stale input remains invalid even if the report is internally consistent.
+            for changed in (rows[:-1], [dict(rows[0], scenario_hash="0" * 64), *rows[1:]]):
+                path.write_text(json.dumps(dict(report, results=changed, suite_fingerprint=bench.suite_hash(changed))))
+                with self.assertRaises(ValueError):
+                    visualize.read_series(path)
+
 
 class SprintTests(unittest.TestCase):
+    def test_saved_d_controllers_match_the_sprint(self):
+        controllers = read("sprint/report.json")["controllers"]
+        for key in ("d1", "d2", "d3"):
+            data = controllers[key]
+            source = RUNS.parent / data["source"]
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), data["sha256"])
+
     def test_frozen_rounds_and_paired_gains(self):
-        report = read("sprint/report.json")
-        with (RUNS / "sprint/scores.csv").open(encoding="utf-8") as stream:
+        for folder in ("sprint", "review"):
+            with self.subTest(folder=folder):
+                self.check_rounds(folder)
+
+    def check_rounds(self, folder):
+        report = read(f"{folder}/report.json")
+        with (RUNS / folder / "scores.csv").open(encoding="utf-8") as stream:
             rows = list(csv.DictReader(stream))
         with (RUNS.parent / "scripts/sprint/cases.csv").open(encoding="utf-8-sig") as stream:
             frozen = list(csv.DictReader(stream))
@@ -65,6 +118,13 @@ class SprintTests(unittest.TestCase):
         self.assertEqual([tuple(r[k] for k in keys) for r in rows[17:]],
                          [tuple(r[k] for k in keys) for r in frozen])
         for name, data in report["controllers"].items():
+            if folder == "review":
+                self.assertEqual(bench.digest((RUNS.parent / data["source"]).read_bytes()), data["sha256"])
+                qa = read("review/qa.json")["controllers"][name]
+                self.assertEqual(qa["sha256"], data["sha256"])
+                self.assertEqual(qa["summary"]["count"], 30)
+                for field in ("crashes", "nfz", "invalid", "errors"):
+                    self.assertEqual(qa["summary"][field], 0)
             for suite, summary in data["fixed"].items():
                 scores = [float(r[name]) for r in rows if r["suite"] == suite]
                 self.assertEqual(aggregate_round_scores(scores)["final_score"], summary["final"])

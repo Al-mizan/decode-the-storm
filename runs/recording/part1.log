@@ -1,0 +1,272 @@
+Local checkout paths are shown relative to the repository root.
+
+Initial upstream/main lookup before the final checks
+$ git diff upstream/main -- skyfleet scenarios run.py bot.py viewer README.md Decode_the_Storm_Final_Round_Guide.pdf docs/API_REFERENCE.md docs/DEBUGGING_AND_TOOLING.md docs/RULES_AND_SCORING.md
+fatal: bad revision 'upstream/main'
+[exit 128]
+
+Resolved by verifying the fork parent and fetching the missing tracking reference.
+$ git ls-remote https://github.com/tahfimism/decode-the-storm.git refs/heads/main
+b1cb0b77786a405588f94b536b1a54df7207eed7	refs/heads/main
+[exit 0]
+$ git fetch --no-tags --no-write-fetch-head https://github.com/tahfimism/decode-the-storm.git refs/heads/main:refs/remotes/upstream/main
+From https://github.com/tahfimism/decode-the-storm
+ * [new branch]      main       -> upstream/main
+[exit 0]
+
+$ date
+Mon Dec 28 21:17:03 +06 2026
+[exit 0]
+
+$ git rev-parse HEAD upstream/main 46cd17b HEAD:scenarios HEAD:synthetic_scenarios
+6ec216afcb2fc4cb106eab75ea0c60d21b1d1078
+b1cb0b77786a405588f94b536b1a54df7207eed7
+46cd17bcf27ee469ed27984479261ddfa8e820a6
+18a33cc841db23dbabf87b42a2f999ea83d7420f
+54f6518c4ad8d39b3dc8a0103788f289f6c14a71
+[exit 0]
+
+$ git status --short
+?? experiments/d1_standby_charge.py
+?? experiments/d2_relay.py
+?? experiments/d3_fleet.py
+[exit 0]
+
+$ git diff upstream/main -- skyfleet scenarios run.py bot.py viewer README.md Decode_the_Storm_Final_Round_Guide.pdf docs/API_REFERENCE.md docs/DEBUGGING_AND_TOOLING.md docs/RULES_AND_SCORING.md
+[exit 0]
+
+$ git diff --exit-code upstream/main -- skyfleet scenarios run.py bot.py viewer README.md Decode_the_Storm_Final_Round_Guide.pdf docs/API_REFERENCE.md docs/DEBUGGING_AND_TOOLING.md docs/RULES_AND_SCORING.md
+[exit 0]
+
+$ python3 scripts/sync_skills.py --check
+[sync_skills] OK — 42 files in sync (.agents/skills <-> .claude/skills).
+[exit 0]
+
+$ sha256sum submissions/team_bot.py
+33c10d8f5376b6df26fcbc02e4e560cf736b046df2191347b774fe8886ee91cb  submissions/team_bot.py
+[exit 0]
+
+$ git diff --exit-code 46cd17b -- submissions/team_bot.py
+[exit 0]
+
+$ sha256sum --check
+submissions/team_bot.py: OK
+[exit 0]
+
+$ python3 run.py --bot submissions/team_bot.py --check --all
+Running pre-submission self-check on: submissions/team_bot.py
+[PASS] AST security & import check passed.
+[PASS] SkyFleetController loaded in sandbox successfully.
+
+Checking scenario: pub_01_valley_ops.json
+[PASS] Timing OK (init_cpu: 5.60 ms, total_cpu: 181.90 ms, avg_wall: 0.761 ms, max_wall: 3.024 ms).
+[PASS] 100% deterministic across repeated runs.
+       Fleet: S:3 R:4 H:2 ($980/$1000, draft)
+       Score: 686.33 (1000 base + early bonus) (val=288.0, sla=158.3, eff=96.5, safe=125.0, early=+18.6)
+       Ops: deliv=87/145, recon=0/0, crashes=0, nfz=0, invalid=0
+
+Checking scenario: pub_02_gale_corridor.json
+[PASS] Timing OK (init_cpu: 6.16 ms, total_cpu: 231.70 ms, avg_wall: 0.969 ms, max_wall: 11.814 ms).
+[PASS] 100% deterministic across repeated runs.
+       Fleet: S:3 R:6 H:1 ($1050/$1050, draft)
+       Score: 671.93 (1000 base + early bonus) (val=277.4, sla=150.1, eff=100.1, safe=125.0, early=+19.4)
+       Ops: deliv=103/155, recon=1/1, crashes=0, nfz=0, invalid=0
+
+Checking scenario: pub_03_cold_chain_surge.json
+[PASS] Timing OK (init_cpu: 6.64 ms, total_cpu: 245.06 ms, avg_wall: 1.025 ms, max_wall: 7.694 ms).
+[PASS] 100% deterministic across repeated runs.
+       Fleet: S:3 R:4 H:2 ($980/$1000, draft)
+       Score: 682.17 (1000 base + early bonus) (val=287.5, sla=154.2, eff=97.6, safe=125.0, early=+17.9)
+       Ops: deliv=106/160, recon=1/1, crashes=0, nfz=0, invalid=0
+
+Checking scenario: pub_04_frontier_relay.json
+[PASS] Timing OK (init_cpu: 5.66 ms, total_cpu: 327.80 ms, avg_wall: 1.371 ms, max_wall: 6.611 ms).
+[PASS] 100% deterministic across repeated runs.
+       Fleet: S:3 R:5 H:2 ($1090/$1100, draft)
+       Score: 599.33 (1000 base + early bonus) (val=229.5, sla=124.7, eff=105.9, safe=125.0, early=+14.2)
+       Ops: deliv=71/145, recon=1/1, crashes=0, nfz=0, invalid=0
+
+[RESULT] All pre-submission checks PASSED.
+[exit 0]
+
+$ python3 tools/bench.py --bot submissions/team_bot.py --suite all --tag selected
+pub_01_valley_ops                   686.33
+pub_02_gale_corridor                671.93
+pub_03_cold_chain_surge             682.17
+pub_04_frontier_relay               599.33
+syn_01_tight_budget                 593.15
+syn_02_heavy_cargo                  640.48
+syn_03_pad_famine                   690.74
+syn_04_rotating_blackouts           627.29
+syn_05_super_gale                   657.22
+syn_06_hub_spoke_relay              639.77
+syn_07_cold_chain_blitz             597.13
+syn_08_hidden_recon_surge           622.18
+syn_09_isolated_depots              541.30
+syn_10_relay_outages                478.49
+adv_01_min_budget_one_pad           573.74
+adv_02_nfz_corridor_wall            532.48
+adv_03_all_hubs_blackout_wave       521.90
+public final=641.76 avg=659.94 min=599.33 worst=pub_04_frontier_relay crashes=0 nfz=0 invalid=0 errors=0 max_cpu_ms=344.85 max_wall_ms=6.941
+synthetic final=569.69 avg=608.77 min=478.49 worst=syn_10_relay_outages crashes=0 nfz=0 invalid=0 errors=0 max_cpu_ms=505.88 max_wall_ms=9.433
+adversarial final=536.46 avg=542.71 min=521.9 worst=adv_03_all_hubs_blackout_wave crashes=0 nfz=0 invalid=0 errors=0 max_cpu_ms=468.89 max_wall_ms=7.603
+[exit 0]
+[PASS] public {'count': 4, 'final': 641.76, 'avg': 659.94, 'min': 599.33, 'max_init_cpu_ms': 12.63, 'max_cpu_ms': 344.85, 'max_wall_ms': 6.941, 'crashes': 0, 'nfz': 0, 'invalid': 0, 'errors': 0}
+[PASS] synthetic {'count': 10, 'final': 569.69, 'avg': 608.77, 'min': 478.49, 'max_init_cpu_ms': 11.16, 'max_cpu_ms': 505.88, 'max_wall_ms': 9.433, 'crashes': 0, 'nfz': 0, 'invalid': 0, 'errors': 0}
+[PASS] adversarial {'count': 3, 'final': 536.46, 'avg': 542.71, 'min': 521.9, 'max_init_cpu_ms': 10.98, 'max_cpu_ms': 468.89, 'max_wall_ms': 7.603, 'crashes': 0, 'nfz': 0, 'invalid': 0, 'errors': 0}
+[PASS] Matched source, engine, benchmark, official limits, all 17 input hashes and sprint report. No cache hits. {'issues': [], 'target_misses': [], 'crashes': 0, 'nfz': 0, 'invalid': 0, 'errors': 0, 'max_cpu_ms': 505.88, 'max_init_cpu_ms': 12.63, 'max_wall_ms': 9.433}
+
+$ python3 tools/pack.py --bot submissions/team_bot.py --team-code DD-2026-E1056459 --verify --replace
+code=DD-2026-E1056459 source=submissions/team_bot.py output=dist/DD-2026-E1056459.py bytes=29074 AST=PASS sha256=33c10d8f5376b6df26fcbc02e4e560cf736b046df2191347b774fe8886ee91cb
+Running pre-submission self-check on: dist/DD-2026-E1056459.py
+[PASS] AST security & import check passed.
+[PASS] SkyFleetController loaded in sandbox successfully.
+
+Checking scenario: pub_01_valley_ops.json
+[PASS] Timing OK (init_cpu: 4.92 ms, total_cpu: 186.93 ms, avg_wall: 0.781 ms, max_wall: 3.182 ms).
+[PASS] 100% deterministic across repeated runs.
+       Fleet: S:3 R:4 H:2 ($980/$1000, draft)
+       Score: 686.33 (1000 base + early bonus) (val=288.0, sla=158.3, eff=96.5, safe=125.0, early=+18.6)
+       Ops: deliv=87/145, recon=0/0, crashes=0, nfz=0, invalid=0
+
+Checking scenario: pub_02_gale_corridor.json
+[PASS] Timing OK (init_cpu: 6.64 ms, total_cpu: 240.28 ms, avg_wall: 1.005 ms, max_wall: 17.003 ms).
+[PASS] 100% deterministic across repeated runs.
+       Fleet: S:3 R:6 H:1 ($1050/$1050, draft)
+       Score: 671.93 (1000 base + early bonus) (val=277.4, sla=150.1, eff=100.1, safe=125.0, early=+19.4)
+       Ops: deliv=103/155, recon=1/1, crashes=0, nfz=0, invalid=0
+
+Checking scenario: pub_03_cold_chain_surge.json
+[PASS] Timing OK (init_cpu: 6.38 ms, total_cpu: 242.59 ms, avg_wall: 1.014 ms, max_wall: 5.685 ms).
+[PASS] 100% deterministic across repeated runs.
+       Fleet: S:3 R:4 H:2 ($980/$1000, draft)
+       Score: 682.17 (1000 base + early bonus) (val=287.5, sla=154.2, eff=97.6, safe=125.0, early=+17.9)
+       Ops: deliv=106/160, recon=1/1, crashes=0, nfz=0, invalid=0
+
+Checking scenario: pub_04_frontier_relay.json
+[PASS] Timing OK (init_cpu: 5.10 ms, total_cpu: 327.24 ms, avg_wall: 1.368 ms, max_wall: 6.557 ms).
+[PASS] 100% deterministic across repeated runs.
+       Fleet: S:3 R:5 H:2 ($1090/$1100, draft)
+       Score: 599.33 (1000 base + early bonus) (val=229.5, sla=124.7, eff=105.9, safe=125.0, early=+14.2)
+       Ops: deliv=71/145, recon=1/1, crashes=0, nfz=0, invalid=0
+
+[RESULT] All pre-submission checks PASSED.
+verification_exit=0
+LOCAL PACKAGE verification and determinism PASS output_sha256=33c10d8f5376b6df26fcbc02e4e560cf736b046df2191347b774fe8886ee91cb
+[exit 0]
+
+$ cmp submissions/team_bot.py dist/DD-2026-E1056459.py
+[exit 0]
+
+$ sha256sum dist/DD-2026-E1056459.py
+33c10d8f5376b6df26fcbc02e4e560cf736b046df2191347b774fe8886ee91cb  dist/DD-2026-E1056459.py
+[exit 0]
+
+$ wc -c dist/DD-2026-E1056459.py
+29074 dist/DD-2026-E1056459.py
+[exit 0]
+
+$ ls -lh runs/sprint/frontier.mp4 runs/sprint/comparison_chart.png runs/sprint/base_pub04.json runs/sprint/final_pub04.json
+-rw-r--r--. 1 ahadsiddiki ahadsiddiki 3.3M Dec 28 20:34 runs/sprint/base_pub04.json
+-rw-r--r--. 1 ahadsiddiki ahadsiddiki 222K Dec 28 20:34 runs/sprint/comparison_chart.png
+-rw-r--r--. 1 ahadsiddiki ahadsiddiki 2.8M Dec 28 20:34 runs/sprint/final_pub04.json
+-rw-r--r--. 1 ahadsiddiki ahadsiddiki  23M Dec 28 20:35 runs/sprint/frontier.mp4
+[exit 0]
+
+$ ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 runs/sprint/frontier.mp4
+codec_name=h264
+width=1920
+height=1080
+r_frame_rate=30/1
+duration=90.000000
+size=24035362
+[exit 0]
+
+$ ffprobe -v error -count_frames -show_entries stream=codec_type,nb_read_frames -of default=noprint_wrappers=1 runs/sprint/frontier.mp4
+codec_type=video
+nb_read_frames=2700
+[exit 0]
+
+$ sha256sum runs/sprint/frontier.mp4 runs/sprint/comparison_chart.png runs/sprint/base_pub04.json runs/sprint/final_pub04.json runs/sprint/report.json
+63411e8f6bbbba5831b9375d6ce9f551d82ceb7443a0ff4fe79a2e2489d85d67  runs/sprint/frontier.mp4
+88d3867984d7769289f56e0b23e774688403a48eddde918d0ba7cba676948e4e  runs/sprint/comparison_chart.png
+f570740e9a8b3bcf88d256735e520b0abe5885a776c2ff0445dae937c089f142  runs/sprint/base_pub04.json
+d58370600e2568bb99f83535d77a178d7ef6822fd40ad985a2dd0273e77b2968  runs/sprint/final_pub04.json
+d4be7fc95fd9b5e544487826e385d50197361a8c3e3e59a8383cdbfacc017a22  runs/sprint/report.json
+[exit 0]
+
+$ ffprobe -v error -select_streams v -show_entries stream=profile,level,codec_tag_string,pix_fmt,time_base,avg_frame_rate,color_range,color_space,has_b_frames,start_time -of default=noprint_wrappers=1 runs/sprint/frontier.mp4
+profile=High
+codec_tag_string=avc1
+has_b_frames=2
+pix_fmt=yuv420p
+level=40
+color_range=unknown
+color_space=unknown
+avg_frame_rate=30/1
+time_base=1/15360
+start_time=0.000000
+[exit 0]
+[PASS] Matched saved starter + Champion public {'final_score': 151.51, 'avg_score': 173.49, 'min_score': 100.22} {'final_score': 641.76, 'avg_score': 659.94, 'min_score': 599.33}
+[PASS] Matched saved starter + Champion synthetic {'final_score': 92.64, 'avg_score': 109.2, 'min_score': 54.0} {'final_score': 569.69, 'avg_score': 608.77, 'min_score': 478.49}
+[PASS] Matched saved starter + Champion adversarial {'final_score': 56.75, 'avg_score': 65.5, 'min_score': 36.34} {'final_score': 536.46, 'avg_score': 542.71, 'min_score': 521.9}
+c1 validation 0.701 worst [-7.48, 'round_1310019_late_recon'] development worst [-4.56, 'round_1210024_relay']
+c2 validation 0.099 worst [-17.2, 'round_1310068_corridor'] development worst [-22.86, 'round_1210001_corridor']
+c3 validation 1.625 worst [-24.7, 'round_1310051_combined'] development worst [-21.01, 'round_1210001_corridor']
+d1 validation -1.854 worst [-26.83, 'round_1310052_corridor'] development worst [-31.28, 'round_1210003_relay']
+d2 validation -0.133 worst [-3.31, 'round_1310045_combined'] development worst [-3.91, 'round_1210032_combined']
+d3 validation -11.569 worst [-76.0, 'round_1310013_cold_chain'] development worst [-104.47, 'round_1210036_freight']
+[PASS] clean evaluations excluding starter 959
+base_pub04 2.1.0 bot 100.22 {'delivered_orders': 15, 'ontime_orders': 10, 'crashed_drones': 10}
+[{'tick': 40, 'type': 'RECON_SCAN', 'drone_id': 'D01_R', 'zone_id': 'R1', 'x': 860.0, 'y': 500.0, 'revealed_count': 8}]
+[('HO004', 62, 'D07_R', True), ('HO007', 65, 'D08_S', True), ('HO001', 70, 'D04_R', False), ('HO003', 79, 'D10_S', False)]
+Deadlines at 45 [('HO001', 65), ('HO003', 69)]
+final_pub04 2.1.0 team_bot 599.33 {'delivered_orders': 71, 'ontime_orders': 64, 'crashed_drones': 0}
+[{'tick': 41, 'type': 'RECON_SCAN', 'drone_id': 'D08_S', 'zone_id': 'R1', 'x': 860.0, 'y': 500.0, 'revealed_count': 8}]
+[('HO004', 53, 'D08_S', True), ('HO007', 56, 'D08_S', True), ('HO001', 64, 'D06_R', True), ('HO003', 67, 'D06_R', True)]
+Deadlines at 45 [('HO001', 66), ('HO003', 70)]
+
+$ python3 -m unittest discover -s runs -p test_m4.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.936s
+
+OK
+[exit 0]
+base HO001 reveal 40 deadline 65 actual 70 delta 5 on time False
+base HO003 reveal 40 deadline 69 actual 79 delta 10 on time False
+base HO004 reveal 40 deadline 64 actual 62 delta -2 on time True
+base HO007 reveal 40 deadline 66 actual 65 delta -1 on time True
+deliveries by 160 13 crashes [46, 47, 52, 60, 61, 62, 77, 91, 170, 201]
+final HO001 reveal 41 deadline 66 actual 64 delta -2 on time True
+final HO003 reveal 41 deadline 70 actual 67 delta -3 on time True
+final HO004 reveal 41 deadline 65 actual 53 delta -12 on time True
+final HO007 reveal 41 deadline 67 actual 56 delta -11 on time True
+deliveries by 160 43 crashes []
+
+$ git diff --exit-code upstream/main -- skyfleet scenarios run.py bot.py viewer README.md Decode_the_Storm_Final_Round_Guide.pdf docs/API_REFERENCE.md docs/DEBUGGING_AND_TOOLING.md docs/RULES_AND_SCORING.md
+[exit 0]
+
+$ git diff --exit-code 46cd17b -- submissions/team_bot.py
+[exit 0]
+
+$ cmp submissions/team_bot.py dist/DD-2026-E1056459.py
+[exit 0]
+
+$ git diff --exit-code HEAD -- runs/sprint
+[exit 0]
+
+$ ffprobe -v error -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,nb_frames:format=duration,size -of default=noprint_wrappers=1 runs/recording/visuals_only.mp4
+codec_name=h264
+codec_type=video
+width=1920
+height=1080
+r_frame_rate=30/1
+nb_frames=7200
+duration=240.000000
+size=27835760
+[exit 0]
+
+$ sha256sum runs/recording/visuals_only.mp4
+0b01d21a1ee395000f02a7f16b1c4051b367d513f1b7394502c34b360a7df181  runs/recording/visuals_only.mp4
+[exit 0]

@@ -10,6 +10,7 @@ from m2_common import ROOT, bench, delta, final, matched, read, write
 from sprint_cases import inventory
 
 LIMITS = {"cpu_ms": 5000, "max_wall_ms": 200}
+OFFICIAL_LIMITS = dict(zip(("init_cpu_ms", "cpu_ms", "max_wall_ms"), bench.LIMITS))
 
 
 def git(*args):
@@ -48,8 +49,14 @@ def check_identity(bot, ref, fixed):
 
 def safety(rows):
     summary = bench.summarize_suite(rows)
-    issues = [r["scenario"] for r in rows if r["error"] or any(
-        r.get(k) != 0 for k in ("crashes", "nfz", "invalid"))]
+
+    def unsafe(row):
+        if row["error"] != "" or any(row.get(k) != 0 for k in ("crashes", "nfz", "invalid")):
+            return True
+        return any(row.get(k) is None or not 0 <= row[k] <= limit
+                   for k, limit in OFFICIAL_LIMITS.items())
+
+    issues = [r["scenario"] for r in rows if unsafe(r)]
     target_misses = [r["scenario"] for r in rows if any(
         r.get(k) is None or r[k] >= limit for k, limit in LIMITS.items())]
     return dict(issues=issues, target_misses=target_misses,

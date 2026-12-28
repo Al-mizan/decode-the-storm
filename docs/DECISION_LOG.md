@@ -157,4 +157,32 @@ Champion mean score by family on the [frozen cases](../scripts/sprint/cases.csv)
 
 **Submission pending.** M1/captain is the assigned uploader for team DD-2026-E1056459. The [organizer requirements](../README.md#event-format-and-deliverables) call for one UTF-8 team-code Python file plus a 3–5 minute video with own voice or captions, no AI voiceover. The guide refers to the announcement for the URL and file limits. No portal link or authenticated access was available. The [90-second clip](../runs/sprint/frontier.mp4) is only one segment, not a finished video. No upload, downloaded-byte check or private receipt is claimed. Follow the [captain checklist](CAPTAIN_HANDOFF.md) by 22:50; deadline 23:00 Dhaka.
 
+## Post-review decision
+
+**Keep `46cd17b`.** The [original experiment results](../runs/sprint/report.json) still stand. The [new comparison](../runs/review/report.json) records a fresh run of the Champion and three isolated changes on the frozen `a6891fb` suite and open sprint pools. None reached the required +5 mean gain. These validation maps were previously seen. Both blind sets remain sealed.
+
+Each validation round uses 70% of the seven-map average plus 30% of its minimum. The table gives the mean of ten rounds, with the minimum and nearest-rank 10th percentile across the 70 maps. The seven development rounds exclude one extra diagnostic from scoring. Safety checks include it.
+
+| Controller | Development mean | Validation mean | Gain | Round wins / ties / losses | Validation min / P10 | Worst paired map loss |
+|---|---:|---:|---:|---:|---:|---:|
+| Champion | 531.470 | 529.821 | — | — | 435.69 / 453.36 | — |
+| E1 · Heavy dispatch | 532.510 | 530.614 | +0.793 | 3 / 3 / 4 | 435.69 / 479.37 | −25.60 |
+| E2 · Pad forecast | 529.411 | 530.643 | +0.822 | 6 / 0 / 4 | 425.58 / 467.39 | −31.29 |
+| E3 · More candidates | 530.667 | 529.787 | −0.034 | 0 / 9 / 1 | 435.69 / 453.36 | −1.35 |
+
+| Controller | Public Final | Synthetic Final | Adversarial Final | 30 published QA Final / min | Peak init CPU / decision CPU / tick wall (ms) |
+|---|---:|---:|---:|---:|---:|
+| Champion | 641.76 | 569.69 | 536.46 | 534.40 / 490.57 | 15.13 / 1044.58 / 23.624 |
+| E1 | 641.76 | 566.06 | 536.46 | 533.13 / 490.57 | 17.52 / 850.40 / 14.871 |
+| E2 | 639.22 | 570.21 | 517.35 | 533.86 / 488.97 | 14.87 / 1059.37 / 25.064 |
+| E3 | 641.76 | 569.69 | 536.46 | 534.40 / 490.57 | 33.79 / 1316.46 / 30.627 |
+
+- [E1](../experiments/e1_heavy.py) checks whether a lone Heavy can reach a remote critical parcel, deliver on time and reach safety. On development seed 1210019 it delivered O086 at tick 27 and raised the score from 445.39 to 457.25. The earlier scripted probe delivered at 30. These are separate runs. Across the synthetic suite the minimum fell 15.51.
+- [E2](../experiments/e2_charge.py) compares a ready job with a delayed departure using up to 16 ticks of pad contention and visible outages. Other drones can still change plans. Pad waits fell from 1,812 to 1,764 on published QA, but the adversarial minimum fell from 521.90 to 493.29.
+- [E3](../experiments/e3_expand.py) tries singles ranked 7–10 only when the shortlisted singles and pairs all fail. It delivered the seventh order in the blocked-route drill. It won no validation rounds.
+
+All three exclude crashed drones from hub coverage. The [engine drills](../runs/test_dispatch.py) exercise that case separately. Across four controllers × (17 fixed + 50 development + 70 validation + 30 published QA), all **668 evaluations** finished with zero crashes, NFZ violations, invalid actions or execution errors. This comparison repeats earlier inputs. Keep its count separate from the 959 evaluations in the [recording pack](RECORDING_PACK.md).
+
+See the [per-map scores](../runs/review/scores.csv), [QA summaries](../runs/review/qa.json) and [reproduction commands](../experiments/VALIDATION.md). The original D1–D3 source files now match their published hashes in the repository.
+
 AI coding agents assisted controller implementation, tooling, debugging, documentation and analysis. The submitter owns the final selection and verification.

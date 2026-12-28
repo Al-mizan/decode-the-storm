@@ -2,7 +2,7 @@
 
 **Team DD-2026-E1056459 · All times in Dhaka · Selection 21:25 · Code freeze 22:00 · Deadline 23:00**
 
-**V2 decision: retain `46cd17b` unchanged.** [M1's decision and M2's verification](DECISION_LOG.md#final-sprint-v2--28-december-2026-dhaka) supersede the earlier selection window below. M3 and M4 concur. Both blind sets remain sealed. **Not submitted.**
+**V2 decision: retain `46cd17b` unchanged.** [M1's decision and M2's verification](DECISION_LOG.md#final-sprint-v2--28-december-2026-dhaka) supersede the earlier selection window below. M3 and M4 concur, and the [post-review comparisons](DECISION_LOG.md#post-review-decision) also fell short of the five-point threshold. Both blind sets remain sealed. The [recording pack](RECORDING_PACK.md) includes the timed script and final upload checks. **Not submitted.**
 
 ## Verified Windows release
 

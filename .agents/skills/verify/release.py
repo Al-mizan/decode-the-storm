@@ -55,6 +55,14 @@ def check_inputs(head):
     return expected
 
 
+def check_package(path, source):
+    """Reject a conflicting upload before launching the expensive simulations."""
+    if path.is_symlink() or path.resolve() != path.absolute():
+        raise ValueError(f"Unsafe package path {path}")
+    if path.exists() and path.read_bytes() != source:
+        raise ValueError(f"Different package already exists at {path}. Preserve it before changing releases.")
+
+
 def verify(revision):
     head = git("rev-parse", "HEAD").decode().strip()
     rev = git("rev-parse", "--verify", "--end-of-options", revision + "^{commit}").decode().strip()
@@ -63,6 +71,7 @@ def verify(revision):
     # Git may check text out as CRLF. The package must match the tested bytes exactly.
     if source.replace(b"\r\n", b"\n") != committed.replace(b"\r\n", b"\n"):
         raise ValueError(f"{SOURCE} differs from selected revision {rev}")
+    check_package(ROOT / PACKAGE, source)
     digest = hashlib.sha256(source).hexdigest()
     inputs = check_inputs(head)
     run("scripts/sync_skills.py", "--check")

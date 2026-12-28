@@ -2,15 +2,27 @@
 
 from contextlib import redirect_stderr
 from io import StringIO
+from pathlib import Path
+import tempfile
 import unittest
 
-from release import check_rows
+from release import check_package, check_rows
 
 
 class ReleaseReports(unittest.TestCase):
     def setUp(self):
         self.row = dict(seed=1, crashes=0, nfz=0, invalid=0, error="",
                         init_cpu_ms=20, cpu_ms=500, max_wall_ms=15)
+
+    def test_package_conflict_preserves_existing_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            package = Path(folder).resolve() / "team.py"
+            check_package(package, b"selected")
+            package.write_bytes(b"fallback")
+            check_package(package, b"fallback")
+            with self.assertRaisesRegex(ValueError, "Different package"):
+                check_package(package, b"selected")
+            self.assertEqual(package.read_bytes(), b"fallback")
 
     def test_reordered_complete_suite(self):
         check_rows([dict(self.row, seed=2), self.row], {1, 2}, "seed")

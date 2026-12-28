@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from skyfleet.scoring import aggregate_round_scores
+from tools import bench
 
 RUNS = ROOT / "runs"
 SNAPSHOT = RUNS / "qa" / "comparison.json"
@@ -26,6 +27,15 @@ TEXT, MUTED, GOLD = "#F3F7FF", "#A6BACF", "#FFCA67"
 
 def read_series(path):
     report = json.loads(path.read_text(encoding="utf-8"))
+    # Bind every fresh series to the same complete local suite, including map bytes.
+    if (report.get("engine_fingerprint") != bench.ENGINE or report.get("benchmark_version") != bench.VERSION
+            or report.get("sandboxed") is not True or report.get("limits_ms") != bench.LIMITS):
+        raise ValueError(f"{path.name} needs a fresh run with the current engine and benchmark")
+    expected = bench.suite_hash([
+        dict(suite=s, scenario=p.stem, scenario_hash=bench.digest(p.read_bytes()))
+        for s, p in bench.list_suite_paths("all", complete=True)])
+    if report.get("suite_fingerprint") != expected or bench.suite_hash(report["results"]) != expected:
+        raise ValueError(f"{path.name} does not match the complete suite or current scenario bytes")
     scores = {key: {} for key in SUITES}
     for r in report["results"]:
         suite, scenario = r["suite"], r["scenario"]
