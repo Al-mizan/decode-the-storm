@@ -9,17 +9,17 @@
 | Item | Recorded value |
 |---|---|
 | Controller commit | `46cd17bcf27ee469ed27984479261ddfa8e820a6` |
-| Integrated engine and harness | `8343c4354ffa62459720f1ab766ef5629ab331aa` · engine 2.1.0 |
+| Integrated engine and harness | `8343c4354ffa62459720f1ab766ef5629ab331aa` · engine 2.1.0 · package rechecked at `e800d25` |
 | Public scenario tree | `18a33cc841db23dbabf87b42a2f999ea83d7420f` |
 | Synthetic and adversarial tree | `54f6518c4ad8d39b3dc8a0103788f289f6c14a71` |
-| Output | [DD-2026-E1056459.py](../dist/DD-2026-E1056459.py) · 29,719 bytes, identical to the local source and separate fallback |
+| Local output (not tracked) | `dist/DD-2026-E1056459.py` · 29,719 bytes, identical to the Windows [source](../submissions/team_bot.py) and separate fallback |
 | SHA-256 of this package | `7bd88112c118b5d1b16d69b2166f94109e0dca4d6770b0651f30eb91e661d9f9` |
 | Official checks | Source and package passed AST, draft, timing and repeated-run determinism on all four public maps |
 | Benchmark and QA | 17 fixed + 30 previously published cases, zero crashes, NFZ violations, invalid actions or failed cases |
 | Fixed Finals | Public **641.76** · Synthetic **569.69** · Adversarial **536.46** |
 | Published QA | Mean **553.19** · Minimum **490.57** · Final **534.40** |
 
-The current hash is for the verified CRLF checkout. The earlier LF package is the same Git content, **not** the same bytes. Do not resave or convert the selected file. Keep the [team handoff](../dist/evidence/v2-8343c43-kxq7g883/M4-public-handoff.zip) separate from the upload.
+The current hash is for the verified CRLF checkout. The earlier LF package is the same Git content, **not** the same bytes. Do not resave or convert the selected file. Keep the [four public replays and benchmark](../scripts/sprint/M4-public-handoff.zip) and [47-case report](../scripts/sprint/release_v2.csv) separate from the upload.
 
 ## Before 20:50
 

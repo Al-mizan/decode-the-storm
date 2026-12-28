@@ -1,6 +1,6 @@
 # M2 sprint handoff · 28 December 2026
 
-**Keep controller `46cd17b` available as the verified fallback.** No assignment or charging challenger was available at the time of these checks. Selection belongs to M1. The package has not been submitted.
+**V2: M1 selected `46cd17b` unchanged.** See the [decision](../../docs/DECISION_LOG.md#final-sprint-v2--28-december-2026-dhaka), [47-case report](release_v2.csv) and [M4 public replays and benchmark](M4-public-handoff.zip). The package has not been submitted. The earlier fallback checks follow.
 
 [Fixed map manifest and package checks](fallback.json) · [Grouped results and commitments](rounds.json) · [Development and validation inventory](cases.csv)
 
