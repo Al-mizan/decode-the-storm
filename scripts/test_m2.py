@@ -10,6 +10,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from skyfleet.engine import SimulationEngine
 from skyfleet.validator import validate_fleet_draft
 from tools import bench, pack, stress_gen
@@ -178,6 +180,10 @@ class HarnessTests(unittest.TestCase):
         self.bot.write_bytes(original + b"\n# changed\n")
         with patch.object(pack, "public_maps"), patch.object(pack.subprocess, "run") as verify:
             verify.return_value.returncode = 1
-            self.assertEqual(self.run_tool(pack, "--team-code", "TEST-1", "--verify"), 1)
+            self.assertEqual(self.run_tool(pack, "--team-code", "TEST-1", "--verify", "--replace"), 1)
             self.assertEqual(verify.call_args.args[0][-4:], ["--bot", str(package), "--check", "--all"])
         self.assertEqual(package.read_bytes(), original)
+
+
+if __name__ == "__main__":
+    unittest.main()
