@@ -1,0 +1,297 @@
+{
+  "blind": {
+    "manifest": "19af561241242292a1787130ff1da220fa5870f77f1eaa9e44eb0807d6aa4aa4",
+    "rounds": 10,
+    "maps": 70,
+    "status": "NOT RUN"
+  },
+  "development": {
+    "manifest": "cb94e32325021c35425957d029c21c523f2511b7ad7628fc8e71a26de9c268f4",
+    "suite_fingerprint": "d3e48c5af88313607ba23abb038569090f90c8dd67e9dfaa9be95e89c94043b6",
+    "fixed_fingerprint": "34a071097306b7333b485b84ba2fcf1752cceeaf7c49327134e860627eba900d",
+    "controller_sha256": "7bd88112c118b5d1b16d69b2166f94109e0dca4d6770b0651f30eb91e661d9f9",
+    "trees": {
+      "scenarios": "18a33cc841db23dbabf87b42a2f999ea83d7420f",
+      "synthetic_scenarios": "54f6518c4ad8d39b3dc8a0103788f289f6c14a71",
+      "skyfleet": "7b5427d6f2887a69ceb7825aba65807f5269516c",
+      "run.py": "9db1b5575aebb595c6e14f59de3743064a8f7cb3"
+    },
+    "commit": "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+    "harness": "e226de6423075d0ccce373cf754143363415988f",
+    "rounds": {
+      "finals": [
+        532.8,
+        538.92,
+        521.11,
+        535.65,
+        538.5,
+        512.64,
+        540.67
+      ],
+      "mean": 531.47,
+      "minimum": 445.39,
+      "p10": 469.97,
+      "worst_round": 512.64,
+      "diagnostic": [
+        {
+          "scenario": "round_1210049_combined",
+          "score": 412.26
+        }
+      ],
+      "safety": {
+        "issues": [],
+        "target_misses": [],
+        "crashes": 0,
+        "nfz": 0,
+        "invalid": 0,
+        "errors": 0,
+        "max_cpu_ms": 1640.62,
+        "max_init_cpu_ms": 15.62,
+        "max_wall_ms": 37.64
+      }
+    },
+    "generator": "2361a687922dee0fa587422a1b635114ccccfafd4e0ae7b1410272fa0b52937b",
+    "stress_gen": "3a43b5c478c28d50d2067e9a5157e881cc88b886cafe7e19602eeb03299d54e7"
+  },
+  "historical_comparison": {
+    "pool": "development",
+    "manifest": "cb94e32325021c35425957d029c21c523f2511b7ad7628fc8e71a26de9c268f4",
+    "revisions": [
+      "c0e34b0444b3f98eaa885a7754fc5f4782c111a1",
+      "46cd17bcf27ee469ed27984479261ddfa8e820a6"
+    ],
+    "differences": [
+      -1.51,
+      11.48,
+      6.91,
+      35.55,
+      17.65,
+      18.84,
+      16.84
+    ],
+    "mean_gain": 15.108571,
+    "wins": 6,
+    "ties": 0,
+    "losses": 1,
+    "worst_group_delta": -1.51,
+    "worst_map_delta": [
+      -44.28,
+      "round_1210041_relay"
+    ],
+    "p10_delta": 20.69,
+    "fixed_minimum_regressions": [
+      "synthetic"
+    ],
+    "unsafe": [],
+    "timing_review": false,
+    "validation_gain_met": null,
+    "fallback": {
+      "finals": [
+        534.31,
+        527.44,
+        514.2,
+        500.1,
+        520.85,
+        493.8,
+        523.83
+      ],
+      "mean": 516.361429,
+      "minimum": 422.06,
+      "p10": 449.28,
+      "worst_round": 493.8,
+      "diagnostic": [
+        {
+          "scenario": "round_1210049_combined",
+          "score": 412.25
+        }
+      ],
+      "safety": {
+        "issues": [],
+        "target_misses": [],
+        "crashes": 0,
+        "nfz": 0,
+        "invalid": 0,
+        "errors": 0,
+        "max_cpu_ms": 2328.12,
+        "max_init_cpu_ms": 31.25,
+        "max_wall_ms": 63.362
+      }
+    },
+    "candidate": {
+      "finals": [
+        532.8,
+        538.92,
+        521.11,
+        535.65,
+        538.5,
+        512.64,
+        540.67
+      ],
+      "mean": 531.47,
+      "minimum": 445.39,
+      "p10": 469.97,
+      "worst_round": 512.64,
+      "diagnostic": [
+        {
+          "scenario": "round_1210049_combined",
+          "score": 412.26
+        }
+      ],
+      "safety": {
+        "issues": [],
+        "target_misses": [],
+        "crashes": 0,
+        "nfz": 0,
+        "invalid": 0,
+        "errors": 0,
+        "max_cpu_ms": 1640.62,
+        "max_init_cpu_ms": 15.62,
+        "max_wall_ms": 37.64
+      }
+    }
+  },
+  "validation": {
+    "manifest": "9064abd539fc52952a88f577b88300927c694d3a86a59f133d4ff58ffc210f58",
+    "suite_fingerprint": "d83de4c4c0c5d85bcc9f4e4061fe25afe9246ef728d7cf3f50ccd2374343d81f",
+    "fixed_fingerprint": "34a071097306b7333b485b84ba2fcf1752cceeaf7c49327134e860627eba900d",
+    "controller_sha256": "7bd88112c118b5d1b16d69b2166f94109e0dca4d6770b0651f30eb91e661d9f9",
+    "trees": {
+      "scenarios": "18a33cc841db23dbabf87b42a2f999ea83d7420f",
+      "synthetic_scenarios": "54f6518c4ad8d39b3dc8a0103788f289f6c14a71",
+      "skyfleet": "7b5427d6f2887a69ceb7825aba65807f5269516c",
+      "run.py": "9db1b5575aebb595c6e14f59de3743064a8f7cb3"
+    },
+    "commit": "46cd17bcf27ee469ed27984479261ddfa8e820a6",
+    "harness": "e226de6423075d0ccce373cf754143363415988f",
+    "rounds": {
+      "finals": [
+        518.77,
+        522.88,
+        525.76,
+        516.55,
+        517.38,
+        526.33,
+        526.42,
+        556.17,
+        549.97,
+        537.98
+      ],
+      "mean": 529.821,
+      "minimum": 435.69,
+      "p10": 453.36,
+      "worst_round": 516.55,
+      "diagnostic": [],
+      "safety": {
+        "issues": [],
+        "target_misses": [],
+        "crashes": 0,
+        "nfz": 0,
+        "invalid": 0,
+        "errors": 0,
+        "max_cpu_ms": 1281.25,
+        "max_init_cpu_ms": 31.25,
+        "max_wall_ms": 22.829
+      }
+    },
+    "generator": "2361a687922dee0fa587422a1b635114ccccfafd4e0ae7b1410272fa0b52937b",
+    "stress_gen": "3a43b5c478c28d50d2067e9a5157e881cc88b886cafe7e19602eeb03299d54e7"
+  },
+  "smoke": {
+    "controller_sha256": "7bd88112c118b5d1b16d69b2166f94109e0dca4d6770b0651f30eb91e661d9f9",
+    "summary": {
+      "final_score": 527.17,
+      "avg_score": 549.12,
+      "min_score": 475.96,
+      "count": 14,
+      "worst": "unseen_410003_urban_night",
+      "worst_seed": 410003,
+      "errors": 0,
+      "spikes": 0,
+      "handoffs": 0,
+      "crashes": 0,
+      "nfz": 0,
+      "invalid": 0,
+      "pad_ticks": 729,
+      "outage_ticks": 0,
+      "standby_ticks": 2153,
+      "blocked_at_end": 18,
+      "recon": 14,
+      "zones": 14,
+      "init_cpu_ms": 15.62,
+      "cpu_ms": 843.75,
+      "peak_cpu_ms": 62.5,
+      "max_wall_ms": 24.246,
+      "pad_max": 15,
+      "outage_max": 0,
+      "standby_max": 60,
+      "blocked_max": 60
+    }
+  },
+  "published": {
+    "controller_sha256": "7bd88112c118b5d1b16d69b2166f94109e0dca4d6770b0651f30eb91e661d9f9",
+    "summary": {
+      "final_score": 534.4,
+      "avg_score": 553.19,
+      "min_score": 490.57,
+      "count": 30,
+      "worst": "unseen_620007_mountain_frontier",
+      "worst_seed": 620007,
+      "errors": 0,
+      "spikes": 0,
+      "handoffs": 0,
+      "crashes": 0,
+      "nfz": 0,
+      "invalid": 0,
+      "pad_ticks": 1812,
+      "outage_ticks": 0,
+      "standby_ticks": 3391,
+      "blocked_at_end": 25,
+      "recon": 30,
+      "zones": 30,
+      "init_cpu_ms": 31.25,
+      "cpu_ms": 1000.0,
+      "peak_cpu_ms": 62.5,
+      "max_wall_ms": 39.117,
+      "pad_max": 22,
+      "outage_max": 0,
+      "standby_max": 60,
+      "blocked_max": 65
+    }
+  },
+  "scripted_probe": {
+    "original": {
+      "type": "IDLE",
+      "debug_label": "standby",
+      "drone_id": "D01_H"
+    },
+    "order": "O086",
+    "start": 8,
+    "battery": 155.0,
+    "origin": "C956",
+    "deadline": 38,
+    "load": 25,
+    "return_tick": 37,
+    "remaining": 44.713,
+    "scenario": "round_1210019_combined",
+    "controller_sha256": "7bd88112c118b5d1b16d69b2166f94109e0dca4d6770b0651f30eb91e661d9f9",
+    "delivery": {
+      "tick": 30,
+      "type": "DELIVERY",
+      "drone_id": "D01_H",
+      "order_id": "O086",
+      "priority": "CRITICAL",
+      "perishable": false,
+      "freshness": 1.0,
+      "ontime": true,
+      "points": 468.8,
+      "x": 719.2,
+      "y": 66.9
+    },
+    "safety": {
+      "crashed_drones": 0,
+      "nfz_violations": 0,
+      "invalid_actions": 0
+    },
+    "demonstrated": true
+  }
+}
