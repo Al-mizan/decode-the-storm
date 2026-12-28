@@ -14,10 +14,19 @@ import argparse
 import json
 import math
 import random
+import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+sys.path.insert(0, str(ROOT))
+from skyfleet.engine import SimulationEngine
+from skyfleet.helpers import DRONE_SPECS
+from skyfleet.scoring import PRIORITY_WEIGHTS
+from skyfleet.validator import validate_fleet_draft
 
 
 def _default_fleet(hubs: list[dict[str, Any]], budget: int, max_size: int = 14) -> list[dict[str, str]]:
@@ -435,25 +444,124 @@ def make_adversarial_suite(base_seed: int = 5000) -> list[dict[str, Any]]:
     ]
 
 
+def validate(sc, *, proxy=True):
+    """Validate a complete input before launching a controller or writing files."""
+    def require(ok, what):
+        if not ok:
+            raise ValueError(f"{sc.get('id')}: invalid {what}")
+
+    def number(value):
+        return type(value) in (int, float) and math.isfinite(value)
+
+    def ticks(obj, *names):
+        times = [obj[k] for k in names]
+        require(all(type(t) is int and t >= 0 for t in times)
+                and all(x < y for x, y in zip(times, times[1:])), str(names))
+        return times
+
+    def ids(items):
+        keys = {item["id"] for item in items}
+        require(len(keys) == len(items) and all(isinstance(k, str) and k for k in keys), "IDs")
+        return keys
+
+    ids([sc])
+    limit = sc["max_ticks"]
+    require(limit == 240 and type(sc["seed"]) is int and 1 <= sc["max_fleet_size"] <= 14, "config")
+    budget = sc["fleet_budget"]
+    require(type(budget) is int and budget > 0 and (not proxy or 680 <= budget <= 1000), "budget")
+    hubs = ids(sc["hubs"])
+    require(len(hubs) >= 2 and all(type(h["charge_pads"]) is int and h["charge_pads"] > 0
+                                  for h in sc["hubs"]), "hubs/pads")
+    _, errors = validate_fleet_draft(sc["default_fleet"], budget, sc["max_fleet_size"], hubs)
+    require(not errors, str(errors))
+    orders = sc["orders"] + sc["hidden_orders"]
+    ids(orders)
+    require(145 <= len(orders) <= 205, "order count")
+    zones = ids(sc["recon_zones"])
+    for item in orders + sc["hubs"] + sc["storms"] + sc["no_fly_zones"] + sc["recon_zones"]:
+        require(all(number(item[k]) and 0 <= item[k] <= 1000 for k in ("x", "y")), item["id"])
+    for order in orders:
+        require(order["hub_id"] in hubs and order["origin_hub_id"] in hubs, "origin")
+        require(order["priority"] in PRIORITY_WEIGHTS and number(order["base_reward"])
+                and order["base_reward"] > 0 and number(order["weight"])
+                and 0 < order["weight"] <= DRONE_SPECS["HEAVY"]["max_payload"], "payload/reward")
+        rate = order["decay_rate"]
+        require(type(order["perishable"]) is bool and number(rate) and
+                (0 < rate <= 1 if order["perishable"] else rate == 0), "decay")
+    for order in sc["orders"]:
+        require(ticks(order, "spawn_tick", "deadline_tick", "expire_tick")[0] < limit, "spawn")
+    for order in sc["hidden_orders"]:
+        require(order["recon_zone_id"] in zones and ticks(order, "rel_deadline", "rel_expire")[0] > 0,
+                "hidden order")
+    for zone in sc["recon_zones"]:
+        require(ticks(zone, "active_tick", "expire_tick")[-1] < limit, "recon")
+    for group in ("storms", "no_fly_zones", "hub_blackouts"):
+        ids(sc[group])
+    for obj in sc["storms"] + sc["no_fly_zones"] + sc["recon_zones"]:
+        require(number(obj["radius"]) and obj["radius"] > 0, "radius")
+    for obj in sc["wind_schedule"] + sc["storms"]:
+        require(all(number(obj[k]) for k in ("vx", "vy")), "velocity")
+    wind = [ticks(w, "tick")[0] for w in sc["wind_schedule"]]
+    require(wind and wind[0] == 0 and wind == sorted(set(wind)) and wind[-1] < limit, "wind")
+    surges = []
+    for storm in sc["storms"]:
+        for surge in storm["surges"]:
+            require(number(surge["surge_radius"]) and surge["surge_radius"] > storm["radius"], "surge")
+            surges.append(surge)
+    for event in surges + sc["no_fly_zones"] + sc["hub_blackouts"]:
+        require(ticks(event, "warn_tick", "start_tick", "end_tick")[-1] < limit, "hazard")
+    require(all(b["hub_id"] in hubs for b in sc["hub_blackouts"]), "blackout")
+    engine = SimulationEngine(sc, record_replay=False)
+    require(engine.get_score(as_of_tick=limit-1)["stats"]["spawned_orders"] == len(orders), "denominator")
+    return dict(id=sc["id"], seed=sc["seed"], budget=budget, hubs=len(hubs),
+                pads=sum(h["charge_pads"] for h in sc["hubs"]), orders=len(orders),
+                heavy=sum(o["weight"] > 7.5 for o in orders),
+                perishable=sum(o["perishable"] for o in orders),
+                critical=sum(o["priority"] == "CRITICAL" for o in orders),
+                hidden=len(sc["hidden_orders"]), storms=len(sc["storms"]), surges=len(surges),
+                nfz=len(sc["no_fly_zones"]), blackouts=len(sc["hub_blackouts"]), recon=len(zones),
+                validation="PASS")
+
+
+def generate(directory, seed, validate_only=False):
+    pending = {}
+    manifest = []
+    for suite, scenarios in (("synthetic", make_synthetic_suite(seed)),
+                             ("adversarial", make_adversarial_suite(seed + 4000))):
+        for sc in scenarios:
+            path = directory / suite / (sc["id"] + ".json")
+            if path in pending or path.is_symlink() or path.parent.is_symlink():
+                raise ValueError(f"Duplicate or redirected map: {path}")
+            if validate_only:
+                existing = json.loads(path.read_bytes())
+                validate(existing)
+                if existing != sc:
+                    raise ValueError(f"{path.name} differs from the expected archetype for seed {seed}")
+            manifest.append(validate(sc))
+            pending[path] = json.dumps(sc, indent=2) + "\n"
+    if not validate_only:
+        directory.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=directory) as tmp:
+            for path, data in pending.items():
+                staged = Path(tmp) / path.name
+                staged.write_text(data, encoding="utf-8")
+                path.parent.mkdir(exist_ok=True)
+            for path in pending:
+                (Path(tmp) / path.name).replace(path)
+    return manifest
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate engine-valid synthetic & adversarial scenarios.")
-    parser.add_argument("--seed", type=int, default=1000, help="Base seed for synthetic suite.")
+    parser = argparse.ArgumentParser(description="Generate or check both local scenario suites.")
+    parser.add_argument("--seed", type=int, default=1000)
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "synthetic_scenarios")
+    parser.add_argument("--validate-only", action="store_true", help="Compare existing maps with the seeded generator")
     args = parser.parse_args()
-
-    syn_dir = ROOT / "synthetic_scenarios" / "synthetic"
-    adv_dir = ROOT / "synthetic_scenarios" / "adversarial"
-    syn_dir.mkdir(parents=True, exist_ok=True)
-    adv_dir.mkdir(parents=True, exist_ok=True)
-
-    syn = make_synthetic_suite(args.seed)
-    adv = make_adversarial_suite(args.seed + 4000)
-
-    for sc in syn:
-        (syn_dir / f"{sc['id']}.json").write_text(json.dumps(sc, indent=2) + "\n", encoding="utf-8")
-    for sc in adv:
-        (adv_dir / f"{sc['id']}.json").write_text(json.dumps(sc, indent=2) + "\n", encoding="utf-8")
-
-    print(f"[stress_gen] Wrote {len(syn)} synthetic + {len(adv)} adversarial Decode the Storm scenarios.")
+    try:
+        manifest = generate(args.output_dir, args.seed, args.validate_only)
+    except (OSError, KeyError, ValueError, TypeError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(manifest))
     return 0
 
 
