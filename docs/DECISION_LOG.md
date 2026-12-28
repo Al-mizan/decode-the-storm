@@ -1,25 +1,104 @@
-# DECISION_LOG.md — Decode the Storm Experiment Log (Feeds 30% Video)
+# Controller decision log
 
-> Record **every** iteration including reverted ones! Video rubric rewards Strategy & Trade-offs (`35%`) + Replay Walkthrough (`30%`) + Generalization (`20%`) + Honest Limitations (`15%`).
+**Keep `46cd17b` as the fallback.** It improved 13 of 17 fixed maps and 22 of 30 published QA maps over `c0e34b0`. The weakest synthetic score fell by 5.60. The [selection and release checklist](CAPTAIN_HANDOFF.md) describes what would justify replacing it.
 
-## 1. Version Scoreboard (`Final = 0.70 × Avg + 0.30 × Min`)
+## Comparable fixed results
 
-| # | Time | Version | Change & Plain-English Reason | `Public Final` (4 maps) | `Synthetic Final` (8 maps) | `Adversarial Final` (3 maps) | `Unseen Sweep` (`n=5`) | Crashes / NFZ / Inv (`pub`+`syn`+`adv`) | Max CPU / Wall | Keep? | Key Lesson / Failure Mode |
-|---|---|---|---|---:|---:|---:|---:|---|---:|---|---|
-| 0 | `18:37` | `v0` (`bot.py` starter, PR #5/#6 `M2` suite) | Naive greedy 1-order, fixed `<40` charge, ignores storms/NFZs/wind/blackouts/recon/relays | **`151.51`** (`avg 173.49`, `min 100.22`) | **`92.64`** (`avg 109.20`, `min 54.00`, `n=10`) | **`56.75`** (`avg 65.50`, `min 36.34`) | **`87.14`** (`avg 92.12`, `min 75.52`, `n=5`) | `131 / 92 / 0` | `4.5 ms` / `0.065 ms` | Base | `fleet_safety = 0.0` on every map! `131` crashes & `92` NFZ hits throw away huge points immediately |
-| 1 | `18:55` | `v1` (`feat/m3-solver` `c0e34b0`, `9099a35`) | Exact wind/hazard/battery landing sim before dispatch, batching, hub demand balance, blocked return recovery | **`631.74`** (`avg 649.36`, `min 590.62`) | **`562.75`** (`avg 596.46`, `min 484.09`, `n=10`) | **`528.48`** (`avg 537.40`, `min 507.68`) | **`562.70`** (`avg 581.50`, `min 518.83`, `n=10`) | **`0 / 0 / 0`** | `655.3 ms` / `10.979 ms` | **Yes** | **`+480` public, `+470` syn, `+472` adv!** `100%` recon scanned (`14/14`), `fleet_safety = 125.0` on `27/27` maps, zero overfit (`562.75` vs `562.70`!). Next bottleneck: `syn_10_relay_outages` (`484.09`) & `val`/`sla` (`223–288`/`450`) |
-| 2 | `<TIME>` | `v2` | Multi-order batching + `SCOUT` edge-graze recon sweep + `HEAVY→RUNNER/SCOUT` 0-tick relay | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | Yes/No | `<FILL>` |
-| 3 | `<TIME>` | `v3` | Worst-map (`Min`) hardening & ablation tuning (cut brittle rules) | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | `<FILL>` | Yes/No | `<FILL>` |
+Engine 2.1.0 at integrated checkout [`8a2c2b3`](https://github.com/Al-mizan/decode-the-storm-JU_Token_Sesh/commit/8a2c2b3a62442b2ed6740ace978f868290ceca92). M1 reran all four controllers on the same public and generated inputs using `tools/bench.py --suite all`. Each cell gives **Final** followed by mean and minimum. The official aggregate uses `0.70 × mean + 0.30 × minimum` before rounding.
 
-## 2. Public Baseline Per-Map Reference (`v0` = `bot.py`)
-- `pub_01_valley_ops`: `200.95` (`deliv 28/145`, `crashes 9`, `safe 0.0`)
-- `pub_02_gale_corridor`: `176.90` (`deliv 26/155`, `recon 1/1`, `crashes 8`, `safe 0.0`)
-- `pub_03_cold_chain_surge`: `215.88` (`deliv 38/160`, `recon 1/1`, `crashes 9`, `safe 0.0`)
-- `pub_04_frontier_relay`: `100.22` (`deliv 15/145`, `recon 1/1`, `crashes 10`, `safe 0.0`) ← **worst public map (`Min` = 30%!)**
+| Source | Public · 4 | Synthetic · 10 | Adversarial · 3 |
+|---|---:|---:|---:|
+| Starter `bot.py` | **151.51** · 173.49 / 100.22 | **92.64** · 109.20 / 54.00 | **56.75** · 65.50 / 36.34 |
+| `9099a35` | **574.20** · 606.50 / 498.83 | **514.44** · 558.86 / 410.79 | **480.34** · 488.25 / 461.90 |
+| `c0e34b0` | **631.74** · 649.36 / 590.62 | **562.75** · 596.46 / 484.09 | **528.48** · 537.40 / 507.68 |
+| `46cd17b` | **641.76** · 659.94 / 599.33 | **569.69** · 608.77 / 478.49 | **536.46** · 542.71 / 521.90 |
 
-## 3. Rejected / Reverted Ideas (Proves Judgment & Anti-Overfit!)
-- `<LOG EVERY REJECTED EXPERIMENT: what you tried, why it looked promising, why synthetic Min rejected it>`
+| Source | Crashes | NFZ hits | Invalid actions | Errors | Recon | Max decision CPU per map | Max wall per tick |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Starter | 131 | 92 | 0 | 0 | 14/18 | 11.97 ms | 0.188 ms |
+| `9099a35` | 0 | 0 | 0 | 0 | 15/18 | 772.11 ms | 15.347 ms |
+| `c0e34b0` | 0 | 0 | 0 | 0 | 18/18 | 683.62 ms | 10.737 ms |
+| `46cd17b` | 0 | 0 | 0 | 0 | 18/18 | 647.95 ms | 12.933 ms |
 
-## 4. AI Workflow Disclosure (Final 30s of Video)
-- **What AI accelerated:** Fork harness setup (`tools/{bench,stress_gen,sweep,visualize,pack}.py`), AST/physics reference extraction, debugging tangent/wind math, chart generation.
-- **What the team designed, verified & can explain:** `<fill as v1/v2 land — e.g., zero-crash invariant, draft-order 0-tick relay insight, batching trade-offs, worst-map ablations>`
+Timings come from the comparison runs. They vary with machine load. A separate release run reproduced all 47 scores. The commit identifies the controller file only. Running the old branch's own harness would also change the scenarios.
+
+### Why these changes stayed
+
+- **`9099a35`** — Checking the loaded flight and landing before dispatch protected future capacity. The starter lost all 125 safety points on each public map. The first controller cleared all three initial targets.
+- **`c0e34b0`** — Ordered pairs let one flight cover multiple orders. Demand-based repositioning and recovery gave idle or blocked aircraft other options. All three minima improved. Planned transfers stayed out.
+- **`46cd17b`** — Returning to hubs missing a drone class and rechecking the previous detour improved all three suite Finals. These two changes shipped together. The comparison cannot attribute the gain to either one alone.
+
+### Public results
+
+| Map | Starter score | Starter deliveries | Starter crashes | Fallback score | Fallback deliveries | Fallback crashes |
+|---|---:|---:|---:|---:|---:|---:|
+| Valley Ops | 200.95 | 28/145 | 9 | 686.33 | 87/145 | 0 |
+| Gale Corridor | 176.90 | 26/155 | 8 | 671.93 | 103/155 | 0 |
+| Cold Chain Surge | 215.88 | 38/160 | 9 | 682.17 | 106/160 | 0 |
+| Frontier Relay | 100.22 | 15/145 | 10 | 599.33 | 71/145 | 0 |
+
+### What got worse
+
+All four fixed losses versus `c0e34b0` were Hub Spoke Relay (−16.36), Hidden Recon Surge (−7.58), Relay Under Blackout (−5.60) and NFZ Corridor Wall (−0.50). The minimum on Relay Under Blackout fell from 484.09 to **478.49**, despite the synthetic mean rising 12.31. The controller delivered 68/182 orders there, 59 on time. Sequential Blackout Wave remained the weakest adversarial case at 521.90.
+
+## Published QA cases
+
+M1 reran both controller commits with `tools/sweep.py` at `8a2c2b3` on seeds 620000–620029. The generator varies layouts, pad counts, budgets, demand and weather. These cases were already public to the team. Reserve fresh inputs for the blind decision.
+
+| Revision | Mean | Minimum | 10th percentile¹ | Final across 30 | Max CPU per map | Max wall per tick |
+|---|---:|---:|---:|---:|---:|---:|
+| `c0e34b0` | 540.46 | 482.60 | 498.92 | 523.10 | 878.13 ms | 12.981 ms |
+| `46cd17b` | 553.19 | 490.57 | 503.78 | 534.40 | 746.16 ms | 13.176 ms |
+
+¹ Nearest rank, the third-lowest of 30 map scores. Both runs scanned 30/30 zones with zero crashes, NFZ hits, invalid actions, failed maps or same-tick transfers. M4's [saved report](../runs/qa/sweep.json) matches the earlier controller's scores. Older five- and ten-seed spot checks used different inputs and are excluded.
+
+**Seven-map sensitivity.** Across all 2,035,800 subsets of seven distinct cases, the average Final went from 528.19 to 538.98. The new controller won 1,764,279 groups, tied 58 and lost 271,463. The mean paired change was **+10.79**, with a 10th percentile of **−1.35**. Groups share maps. These are descriptive comparisons on 30 cases, so they cannot establish a private win probability.
+
+To reproduce, pair scores by seed and enumerate each seven-element subset once. Use integer cents. For each controller compute `sum(seven scores) + 3 × min(seven scores)` in cents and divide by 1,000 for the group Final in points. Compare before rounding.
+
+### Highest-priority failure for M3
+
+On Mountain Frontier, seed 620007, the score fell 23.57 to **490.57**. Scout D08_S spent ticks 37–76 docked at unpowered J, starting with 8.2% battery. D05_S spent ticks 93–132 at unpowered A49, starting with 11.1%. Across all 30 maps, pad waits fell from 2,490 to 1,812 drone-ticks while standby at offline hubs rose from 2,190 to 3,391. Some waits can be intentional.
+
+| Diagnostic rerun on 620007 | Delivered | Score | Difference |
+|---|---:|---:|---:|
+| Original | 55/145 | 490.57 | — |
+| Remove no-fly zones | 58/145 | 492.15 | +1.58 |
+| Remove blackouts | 60/145 | 548.21 | +57.64 |
+| Remove storms | 59/145 | 487.79 | −2.78 |
+| Remove all three hazards | 66/145 | 571.61 | +81.04 |
+
+The reruns use temporary copies through `--ablate-worst` and stay outside the score tables. The effects interact. Removing blackouts measures sensitivity to the environment. An improved charging policy may recover only a fraction of that gap.
+
+**Look before the pickup.** D08_S delivered O128 at tick 21 with 39.4 battery, headed to J under a blackout warning at 22, loaded O101 during the outage at 30 and delivered it on time at 34 with 11.7 battery left. The nearest powered dock was then about 242 distance units away after allowing for docking radius. Even granting 50 units per tick, the trip needed at least five moves and about `5 × 0.9 + 242 × 0.035 = 12.97` battery. Actual speed was bounded by `42 + 0.35 × 13.42 < 47` on this map. A powered diversion at tick 35 was already infeasible. Compare the tick 22 landing choice and the value of O101 against the subsequent wait. A late routing change alone cannot recover that time.
+
+## Rejected experiments and historical suite
+
+On the earlier 4 + 8 + 3 suite, planned transfers reduced Public Final by 37.00 and the Frontier Relay score from 591.68 to 518.09. Both proxy Finals also fell. **Reject planned transfers.** Keep `UNLOAD` for recovery. The engine permits same-tick handoffs, but a receiving drone must give up its own choice of work.
+
+<details>
+<summary>Earlier M3 development runs, grouped separately because the proxy maps changed</summary>
+
+Tags below identify local experimental runs on the earlier `165b7e2` map set. Some intermediate implementations were never committed. Each score cell gives Final / mean / minimum. Every row recorded zero crashes, NFZ hits, invalid actions and errors.
+
+| Trial | Public · 4 | Synthetic · 8 | Adversarial · 3 | Max CPU / tick wall (ms) | Decision |
+|---|---|---|---|---:|---|
+| `m3_v1` | 574.20 / 606.50 / 498.83 | 594.21 / 608.60 / 560.62 | 495.70 / 502.20 / 480.54 | 625.43 / 9.714 | Keep route simulation |
+| `m3_pairs` | 583.75 / 621.91 / 494.71 | 605.72 / 617.26 / 578.78 | 513.59 / 516.61 / 506.55 | 855.86 / 18.529 | Retain pairs for testing |
+| `m3_seek` | 585.44 / 614.77 / 517.00 | 584.94 / 594.28 / 563.17 | 493.66 / 499.03 / 481.12 | 1178.74 / 20.791 | Revise repositioning |
+| `m3_balance` | 614.57 / 638.19 / 559.46 | 579.97 / 595.57 / 543.56 | 502.27 / 504.51 / 497.04 | 1319.42 / 19.492 | Synthetic floor still lower |
+| `m3_v2` | 622.63 / 638.00 / 586.77 | 601.23 / 613.90 / 571.68 | 504.75 / 511.08 / 489.97 | 1097.30 / 21.649 | Recon dispatch still inactive |
+| `m3_scans` | 603.28 / 625.49 / 551.47 | 601.77 / 614.66 / 571.68 | 504.75 / 511.08 / 489.97 | 1092.01 / 17.705 | Revisit dispatch cost |
+| `m3_reserve` | 633.37 / 651.24 / 591.68 | 622.31 / 633.27 / 596.74 | 515.49 / 517.12 / 511.68 | 1872.18 / 28.939 | Reference for relay test |
+| `m3_relay` | 596.37 / 629.92 / 518.09 | 615.52 / 628.34 / 585.63 | 505.78 / 508.48 / 499.48 | 1264.00 / 22.966 | Reject |
+| `m3_fast` | 631.74 / 649.36 / 590.62 | 625.09 / 635.34 / 601.18 | 515.01 / 518.67 / 506.45 | 822.48 / 15.386 | Keep faster search |
+| `m3_coverage` | 640.44 / 657.30 / 601.10 | 629.35 / 641.66 / 600.63 | 527.02 / 528.19 / 524.30 | 846.74 / 13.731 | Retain class coverage |
+| `46cd17b` | 641.76 / 659.94 / 599.33 | 630.43 / 641.78 / 603.96 | 527.19 / 528.43 / 524.30 | 703.04 / 13.546 | Recheck previous detour |
+
+</details>
+
+## Next decision
+
+**Pending** — M3's proposed assignment and charging changes have no paired validation or blind result in this record. For each trial append the hypothesis, commit and file hash, suite revision, group definition, mean, minimum, paired gain, lower tail, incident counts, timing peaks and keep/reject rationale. Keep the fallback if evidence remains incomplete.
+
+AI coding agents assisted controller implementation, tooling, debugging, documentation and analysis. The submitter owns the final selection and verification.

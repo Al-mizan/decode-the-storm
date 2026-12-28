@@ -3,7 +3,7 @@
 > **Verified directly against** `README.md`, `skyfleet/{engine,helpers,scoring,security,validator}.py`, and all 4 `scenarios/*.json`.
 
 ## 1. Environment, Limits & Sandbox
-- **Language:** Single Python file (`DD-2026-E1056459.py`), Python `3.9+` (local: `3.12.3`). **No C++ / no multi-file imports.**
+- **Language:** Single Python file (`DD-2026-E1056459.py`), Python `3.9+`. **No C++ / no multi-file imports.**
 - **Allowed imports:** `__future__`, `math`, `heapq`, `collections`, `itertools`, `statistics`, `random`, `dataclasses`, `typing`, `functools`, `bisect`, `copy`, `enum`, `json`, `numpy` (safe subset — no I/O/`ctypeslib`/`f2py`/`distutils`/`testing`/`npyio`), `skyfleet.helpers` (`from ...` or `import ... as <alias>`).
 - **Blocked:** `os`, `sys`, `subprocess`, `socket`, `requests`, `pathlib`, `io`, `builtins`, `open`, `eval`, `exec`, `compile`, `dir`, `vars`, `globals`, `locals`, `memoryview`, `help`, `exit`, `quit`, `setattr`, `delattr`, `SystemExit`, `KeyboardInterrupt`, `BaseException`, dynamic/aliased `getattr`, dunders/frames (`__dict__`, `__class__`, `f_globals`, etc.).
 - **Runtime limits:**
@@ -58,13 +58,12 @@
 | `pub_04_frontier_relay` | `mountain_frontier` | `1100` | `145` (`31` / `8`) | 3 (`3/2/2`) | `100.22` | `10` |
 - **Starter Public Final:** `0.70 * 173.49 + 0.30 * 100.22 =` **`151.51`** (massive room — `fleet_safety = 0.0` on all 4 maps!).
 
-## 6. Clues About the 7 Private Hidden Maps (`60%`)
-- `145–205` orders (heavily over-subscribed), tighter `fleet_budget` (e.g., `700–1000`), heavier cargo, pad shortages (`1`-pad hubs), rotating/overlapping hub blackouts, hub-and-spoke relays, multiple surging storms + stronger winds, larger/later recon zones.
+## 6. Stress scenarios for the seven private maps
 
-## 7. Chosen Winning Architecture (Whiteboard-Ready)
-1. **Adaptive Fleet Draft (`select_fleet`):** Infer archetype from `biome` + hub count/pads + budget + initial recon/blackouts/wind. Mix `HEAVY` (placed first for **0-tick relay**!), `RUNNER` (workhorse), and `SCOUT` (recon + fast urgent/perishable). Distribute across hubs proportional to pad capacity (avoiding low-pad bottlenecks).
-2. **Exact Physics Predictor & Safety Shield:** Compute exact wind-compensated steering vector toward target (accounting for `0.35 * wind`, storm/NFZ speed mults, and storm bounce/surge forecast). Before issuing any `MOVE` or airborne `DELIVER`, verify battery covers **exact step drain + safe return drain to nearest powered hub + safety margin**! If not, abort/RTB immediately → target **`0` crashes, `0` NFZ violations, `0` invalid actions**.
-3. **2-Step Tangent Hazard Avoidance:** Route around active/imminent NFZs (and storms when detour < `2.4x` cost) using exact circle-tangent waypoints (`segment_intersects_circle`).
-4. **Priority-Aware Multi-Order Batching & Value/Tick Assignment:** Greedy cluster/beam batching respecting `max_payload`, perishable `decay_rate`, `CRITICAL=4/URGENT=2/STANDARD=1`, early-bonus slack, and **hub-to-hub route insertion** (relay `UNLOAD` when dropping a bundle at a closer forward hub lets a `SCOUT`/`RUNNER` finish faster!).
-5. **Proactive Blackout & Pad-Aware Charging:** Pre-charge before hub `WARNING` blackouts, divert low-battery drones to powered hubs with fewest queued chargers (`occupied_pads` + planned charges), never wait at `OUTAGE` hubs.
-6. **Opportunistic & Dedicated Recon Sweep:** Assign a fast `SCOUT` (`sensor_radius=160`) to graze active `recon_zones` early so hidden orders join the pool before mid-game.
+The private inputs are unknown. Test heavy bursts, tight budgets, one-pad hubs, overlapping blackouts, high winds, storm surges, no-fly corridors and late recon. The [decision log](DECISION_LOG.md) separates fixed inputs, published QA cases and the pending blind comparison.
+
+## 7. Implemented controller
+
+At `46cd17b`, the controller scores affordable fleet mixes and distributes classes using hub coverage, pad capacity and recon distance. It compares local singles and ordered pairs using reward, freshness, deadlines, flight costs and expected charging time. Each tick it replans the remaining flight with wind, hazard and battery checks. An offline landing can preserve an aircraft while costing many ticks of work. The current controller uses unloading for recovery. Planned relays were rejected in development.
+
+See [the controller design](ARCHITECTURE_V1_V2.md) for the search bounds and [the release checklist](CAPTAIN_HANDOFF.md) for selection and packaging.

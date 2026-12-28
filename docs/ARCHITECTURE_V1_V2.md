@@ -1,92 +1,42 @@
-# ARCHITECTURE_V1_V2.md — Whiteboard Design & Exact Physics Spec (`M1` → `M3`)
+# SkyFleet controller design
 
-> Single 1-page reference for `M3` (`submissions/team_bot.py`) **and** the `35% Strategy & Trade-offs` section of the 3–5 min English video.
+This describes [`submissions/team_bot.py`](../submissions/team_bot.py) at `46cd17b`. The [original whiteboard proposal](https://github.com/Al-mizan/decode-the-storm-JU_Token_Sesh/blob/8a2c2b3a62442b2ed6740ace978f868290ceca92/docs/ARCHITECTURE_V1_V2.md) included planned transfers and multi-stop extensions. The [decision log](DECISION_LOG.md) records which ideas survived testing.
 
----
+## Decision order
 
-## 1. Decision Pipeline (Every Tick, `0..239`)
-
-```text
-select_fleet(config)              [once, stateless, draft order = tick execution order!]
-        │
-        ▼
-  ┌─────────────────────────────────────────────────────────────────────┐
-  │ 1. Forecast & Hazard Map  (wind t..t+20, storm drift+surge, NFZ, BO)│
-  │ 2. State Classification   (docked / airborne / carrying / low-bat)  │
-  │ 3. Recon Planner          (assign SCOUT to unscanned recon_zones)   │
-  │ 4. Charge & Blackout Mgr  (pre-charge before OUTAGE, pad-load bal.) │
-  │ 5. Order Scoring & Batch  (val/tick × freshness × slack + sector)   │
-  │ 6. Relay Opportunity      (HEAVY -> forward hub -> RUNNER/SCOUT)    │
-  │ 7. Steering & Detour      (wind-comp + circle-tangent NFZ/storm)    │
-  │ 8. ZERO-CRASH Shield      (exact drain + RTB to powered hub + buf)  │
-  └─────────────────────────────────────────────────────────────────────┘
-        │
-        ▼
-  plain list[dict] (<=1 action/drone, deterministic, debug_label <= 32 chars)
-```
-
----
-
-## 2. Exact Math `M3` Must Use (Zero Approximations!)
-
-### A. `select_fleet(config)` — Draft Order = Relay Order
-- **Tick execution order** follows draft index (`D01, D02, ...`). **Always list `HEAVY` first → `RUNNER` second → `SCOUT` last** so a `HEAVY` can `UNLOAD` at a forward hub and a `RUNNER`/`SCOUT` can `LOAD` + launch **on the same tick (0-tick relay)**.
-- Distribute drones across hubs weighted by **`charge_pads`** (avoid piling drones on 1-pad hubs!).
-- Adaptive mix rules (no hardcoded hub IDs or coordinates):
-  - **Recon present (`initial_recon_zones` non-empty):** guarantee `>= 1` `SCOUT` (`sensor_radius = 160`, placed near the closest hub to the earliest recon zone).
-  - **High wind (`max_wind >= 15`) or `coastal_gale` / `archipelago`:** bias toward `RUNNER` + `HEAVY` (larger batteries survive `2.4x` storm gusts better than `SCOUT = 85`).
-  - **High density / `urban_night`:** favor `RUNNER` (speed `32`, payload `7.5`, balanced battery `115`).
-  - **Tight budget (`< 800`):** maximize drone count *without* starving heavy payload capability (`>= 1` `HEAVY` if affordable, fill with `RUNNER`/`SCOUT` to use remaining budget cleanly).
-
-### B. Exact One-Step Wind-Compensated Steering (`MOVE`)
-- Engine executes:
-  `step = min(dist, eff_speed)` where `eff_speed = max_speed * (0.55 if in_storm_start) * (0.50 if in_active_nfz_start)`
-  `new_pos = clamp(pos + dir * step + 0.35 * wind, 0, 1000)`
-- **Wind compensation:** Aim toward `desired_delta = (target - pos) - 0.35 * wind`, normalized to `eff_speed` (fallback to straight target vector if `hypot < 1e-6`). When distance to target is `<= eff_speed`, setting target = `pos + (target - pos) - 0.35 * wind` (clamped `[0, 1000]`) lands **directly on top** of the hub/drop point in 1 tick!
-
-### C. Exact Drain & Zero-Crash Shield (Instant `+125` pts!)
-- `MOVE` drain:
-  `(base_drain + 0.035 * actual_dist + 0.12 * payload_weight) * (2.4 if intersects_storm) + (6.0 if intersects_active_nfz)`
-- Airborne `DELIVER` drain (anti-kamikaze!): `0.3 * (2.4 if in_storm) + (6.0 if in_nfz)` — **must satisfy `battery >= drain + 0.05`** (crash if not!).
-- **Commit invariant:** Only fly a leg if:
-  `battery >= exact_step_drain + est_rtb_drain(next_pos, best_powered_hub, remaining_weight) + safety_margin`
-  where `best_powered_hub` ignores any hub currently in `OUTAGE` **or** entering `OUTAGE` before ETA (with `+1` tick buffer!).
-- **Fallback if invariant fails:** Immediately steer toward the **lowest-drain reachable powered hub** (using tangent detour if storm/NFZ blocks). If airborne at `<= 20` of order and safe `DELIVER` leaves enough RTB, deliver first; else drop at hub or RTB empty.
-
-### D. Circle-Tangent Avoidance (NFZ First, Storm Cost-Aware)
-- **Active (or `WARNING` activating within ETA) NFZ:** Always route around using the **2 circle-tangent waypoints** at radius `r + 8.0` (never cross an active NFZ: costs `+6.0` drain + `0.50x` speed + `-5%` safety = `-6.25` pts!). Pick the tangent that keeps the drone inside `[0, 1000]` and minimizes total `dist(pos, wp) + dist(wp, target)`.
-- **Storm (with 10-tick surge forecast):** Predict storm center `(x + t*(vx + 0.15*wvx), y + t*(vy + 0.15*wvy))` with bounce reflection. Detour via tangent `r_eff + 8.0` whenever `detour_dist < 2.1 * direct_dist` (storm costs `2.4x` drain AND `0.55x` speed → detouring beats flying through almost every time!).
-
-### E. Priority / Freshness / Early-Bonus Order Scoring
-- Order weighted value: `pw = {"CRITICAL": 4.0, "URGENT": 2.0, "STANDARD": 1.0}[prio]`, `val = base_reward * pw`.
-- Estimate `eta_ticks` and `delivery_tick = tick + eta_ticks`:
-  - If `delivery_tick > expire_tick`: **skip (impossible!).**
-  - Freshness factor (if `perishable`): `max(0.35, 1.0 - decay_rate * (delivery_tick - first_loaded))`.
-  - SLA multiplier: `1.56` if `delivery_tick <= deadline_tick` (`450 + 250 = 700` vs `450`), plus `+0.13 * slack_frac` for `CRITICAL`/`URGENT` early bonus; `0.50` in grace window (`delivery_tick > deadline_tick`).
-  - Score per tick: `expected_pts / max(1.0, total_trip_ticks)` (preferring local orders at current hub to avoid empty repositioning flights!).
-- **Multi-order batching (`v2`):** Seed with the top-scoring local order, greedily add up to `2–3` extra local orders that (a) fit `max_payload`, (b) stay inside `battery` for the full closed tour + return + margin, (c) improve `total_value / total_tour_ticks`, and (d) don't push the seed order past `deadline_tick`. Order stops by deadline / nearest-neighbor (2-opt optional for `<=4` stops).
-
-### F. Blackout, Pad-Aware Charging & Recon
-- **Charging target:** Charge to `min(max_battery, max(75% * max_battery, needed_for_best_order + margin))` when idle at hub; break off early at `>= 65%` if a `CRITICAL` order is about to miss deadline.
-- **Blackout avoidance:** If docked hub has `power_status == "WARNING"` and `blackout_in <= 12`, top up **now** (before outage) or dispatch charged drones out! Low-battery drones pick the powered hub minimizing `travel_drain + 8.0 * (queue_count / max(1, charge_pads))`.
-- **Recon sweep (`v2`):** For any active unscanned `recon_zone` (remember trigger uses **`drone.sensor_radius`**, NOT `rz.radius`!), send the nearest idle/available `SCOUT` (fallback `RUNNER`) toward the edge point `rz.center - unit * (sensor_radius - 12.0)` — saves up to **`148` units** of flight each way!
-
----
-
-## 3. Cut-Line Rules (`20:00` & `21:15`, Enforced by `M1`)
-
-| Time | Keep ONLY If... | Otherwise... |
+| Stage | What the controller does | Trade-off |
 |---|---|---|
-| **`19:15`** | `v1` achieves `crashes == 0`, `nfz == 0`, `invalid == 0` across **all 15 maps** | Stop adding features until safety shield is 100% airtight! |
-| **`20:00`** | Multi-order batching or recon sweep lifts **`Synthetic Final` (`0.7A + 0.3M`)** by `>= +15` pts | Keep the simpler version and focus on worst-map (`Min`) fixes |
-| **`20:45`** | Hub-to-hub relay lifts **`syn_06` / `pub_04`** *without* dropping any other map's `Min` | Cut relay complexity — cleaner controller wins both `Min` and Video! |
-| **`22:00`** | **HARD CODE FREEZE** | Only P0 crash/AST fixes after `22:00`; protect the 40m video window! |
+| Draft once | Enumerate affordable heavy and runner counts, fill remaining slots with scouts and score the mix. Place each class across hubs using existing coverage, pad count and scout distance to initial recon. | Preserves specialist capacity under tight budgets. The draft cannot see future demand. |
+| Observe | Rebuild wind, storm and no-fly predictions from the current state. Count each newly visible order once at its origin. Estimate class coverage from projected landing hubs. | Replanning corrects stale forecasts. Predicted landings can change. |
+| Handle loaded drones | Deliver the first order when in range and safe for the action. Otherwise simulate the remaining stops and landing. If blocked, unload at a dock or seek a landing. | Recovery can release orders for reassignment. The perishable clock keeps running. |
+| Scan | Allow passing aircraft to reveal orders. If time permits, send at most one free volunteer per zone to sensor range and budget a return. | A scan consumes time that might serve a visible order. Any eligible drone can scan. |
+| Dispatch | Process empty aircraft by increasing payload capacity, breaking ties by higher battery. At a hub, claim a feasible local trip, reposition toward unmet demand, charge or wait. In flight, continue toward a landing. | Small drones get first choice to preserve scarce heavy capacity. Local choices can block a better fleet-wide assignment. |
 
----
+Only the next command is issued. The controller returns a plain list. The [engine](../skyfleet/engine.py) validates the tick's actions against the visible orders, then executes by **fleet draft order**. It resolves charging requests after movement and other actions, records the frame, advances the environment and activates arrivals and expiries. The controller's internal dispatch order affects claims, while the engine's order determines execution.
 
-## 4. Exact `v1` Acceptance Bar
+A scanned order becomes available with deadlines relative to the scan. It enters the next observation. A previously visible loaded order can be unloaded and picked up by a later drone in the same tick if both actions are valid. This controller uses `UNLOAD` for recovery and has no planned handoff stage.
 
-- `run.py --bot submissions/team_bot.py --check --all` → **PASS** (deterministic, `init_cpu < 1000 ms`, `total_cpu < 5000 ms`, `max_wall < 200 ms`).
-- `Public Final` (`0.7A + 0.3M`): jump from **`151.51`** → **`>= 420.0`** (`crashes = 0`, `nfz = 0`, `invalid = 0`).
-- `Synthetic Final` (`0.7A + 0.3M`): jump from **`116.97`** → **`>= 350.0`** (`crashes = 0`, `nfz = 0`, `invalid = 0`).
-- `Adversarial Final` (`0.7A + 0.3M`): jump from **`72.65`** → **`>= 250.0`** (`crashes = 0`, `nfz = 0`, `invalid = 0`).
+## Ranking trips
+
+`candidates` takes ten promising local orders and proposes at most six singles and six ordered pairs. `promising` uses an optimistic tailwind and ignores storms to discard some infeasible or low-value routes cheaply. `tour` evaluates survivors through the delivery ticks and landing.
+
+For each order, start with `base_reward × priority`, using 4 / 2 / 1 for critical, urgent and standard. Apply remaining freshness from the first pickup, floored at 0.35. The [scorer](../skyfleet/scoring.py) awards full delivery value and SLA credit on time. Grace-period delivery earns half delivery value and zero SLA credit.
+
+- An on-time order has a base coefficient of `450 + 250 = 700`. Eligible early orders add up to `60 × remaining deadline fraction`.
+- A late order has a coefficient of `450 × 0.5 = 225`. The controller therefore weights it by `225 / 700`. Expired orders cannot be delivered.
+- The trip rating is `sum(normalized rewards) / (duration + 3)^0.8`. Duration includes predicted flight, delivery, replenishment and hub penalties, capped by remaining time. Charging before departure incurs a further discount.
+- With more than 38 ticks left, a minimum reward rate preserves capacity for future arrivals. Endgame dispatch relaxes that cutoff.
+
+This rating approximates the delivery and timing terms. Energy influences feasibility, charge time and landing choice. Official efficiency also depends on total useful work per battery unit and coverage. Greedy trip ratings cannot optimize those global terms exactly.
+
+## Flight and battery checks
+
+- **Steering.** Aim near the arrival disk while accounting for `0.35 × wind` and map bounds. The engine scales speed at the start of a move and tests the entire resulting segment for hazard drain. Wind also moves storms by an additional `0.15 × wind` per tick.
+- **Search.** Predict up to 72 ticks. Test direct flight, feasible turns on both sides of a blocking circle and the previous turn toward the same goal. Compare arrival time plus energy divided by six. Reject predicted no-fly crossings, including a two-tick buffer before activation. Storm crossings remain possible at increased drain. Beyond a known surge warning, hold the predicted peak until fresh observations arrive.
+- **Energy.** The engine charges `base + 0.035 × actual distance + 0.12 × payload` for an ordinary move, multiplied by 2.4 on a storm intersection, plus 6 for an active no-fly intersection. The model budgets 0.3 for an airborne delivery before the storm multiplier. Departures normally reserve energy through landing plus `4 + 0.5 × max(0, end − 13)`, with `end` measured in ticks from now.
+- **Landing.** Weigh time, energy, announced outages, pad pressure, duplicate class coverage and a low remaining reserve. A powerless hub can still provide a safe dock. Powered pads go to the lowest battery ratios first, then drone ID. The controller estimates this queue using previous occupancy and planned arrivals. It does not simulate every future request.
+- **Exceptions.** With at most 14 ticks after the last stop, the controller may budget hovering through the end. If a landing route is blocked, `escape` tries 32 first-step headings. Its last resort may lack a complete path to a hub.
+
+## Boundaries of the evidence
+
+Multiple interacting hazards can defeat the short search. Unknown arrivals and blackout timing can make a locally good trip expensive. Zero incidents on the tested scenarios are a measured result. They give no guarantee on hidden maps. Use the [captain’s selection rules](CAPTAIN_HANDOFF.md#selection-at-2125) before replacing this revision.
