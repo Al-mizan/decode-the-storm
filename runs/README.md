@@ -1,5 +1,7 @@
 # M4 · Controller QA and Viewer v2 replay guide
 
+**[Final sprint evidence and recording kit for `46cd17b`](sprint/README.md)** includes six paired comparisons, the updated chart, two Viewer files and a captioned 90-second clip. The results below document the earlier `c0e34b0` run.
+
 The integrated M3 controller (`c0e34b0`) beat the starter on all 30 holdout maps. The largest remaining risk we observed was lost time at unpowered hubs. On the lowest-scoring map, removing blackouts alone raised deliveries from 59 to 67.
 
 [View the benchmark chart](comparison_chart.png) · [View the holdout chart](holdout_chart.png) · [Download per-map scores](qa/sweep.csv) · [Inspect wait intervals and incidents](qa/sweep.json)

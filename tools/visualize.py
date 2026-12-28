@@ -52,13 +52,13 @@ def compare(series):
 @lru_cache(None)
 def font(size, bold=False):
     from PIL import ImageFont
-    for face in (["segoeuib.ttf", "DejaVuSans-Bold.ttf", "Arial Bold.ttf"] if bold else
-                 ["segoeui.ttf", "DejaVuSans.ttf", "Arial.ttf"]):
+    for face in (["segoeuib.ttf", "DejaVuSans-Bold.ttf", "Arial Bold.ttf", "NotoSans-Bold.ttf"] if bold else
+                 ["segoeui.ttf", "DejaVuSans.ttf", "Arial.ttf", "NotoSans-Regular.ttf"]):
         try:
             return ImageFont.truetype(face, size * 2)
         except OSError:
             continue
-    raise OSError("Install Segoe UI, DejaVu Sans or Arial for chart text.")
+    raise OSError("Install Segoe UI, DejaVu Sans, Arial or Noto Sans for chart text.")
 
 
 def canvas():
