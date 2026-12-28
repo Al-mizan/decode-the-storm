@@ -2,10 +2,10 @@
 """Private-proxy scenario generator matching exact Decode the Storm v2.1 JSON schema.
 
 Creates engine-valid scenarios under:
-  - scenarios/synthetic/   (8 private-proxy archetypes mirroring PDF hints)
-  - scenarios/adversarial/ (3 brutal edge-case stress maps)
+  - synthetic_scenarios/synthetic/   (8 private-proxy archetypes)
+  - synthetic_scenarios/adversarial/ (3 stress maps)
 
-Pure Python 3.12 stdlib. Never modifies scenarios/.
+Never modifies scenarios/ or removes user-created maps.
 """
 
 from __future__ import annotations
@@ -57,7 +57,7 @@ def build_scenario(
     urgent_prob: float = 0.35,
     relay_prob: float = 0.15,
     max_wind: float = 14.0,
-    n_storms: int = 1,
+    n_storms: int = 2,
     n_surges: int = 1,
     n_nfzs: int = 1,
     blackout_plan: list[tuple[int, int, int]] | None = None,
@@ -65,6 +65,9 @@ def build_scenario(
     hidden_per_recon: int = 8,
     tight_deadline_mult: float = 1.0,
     late_recon: bool = False,
+    heavy_bursts: bool = False,
+    spoke_relay: bool = False,
+    overlap_nfzs: bool = False,
 ) -> dict[str, Any]:
     rng = random.Random(seed)
     if hub_specs is None:
@@ -78,11 +81,13 @@ def build_scenario(
         for hid, hname, hx, hy, pads in hub_specs
     ]
 
-    # Wind schedule across 240 ticks
-    wind_schedule = [{"tick": 0, "vx": round(rng.uniform(-max_wind * 0.7, max_wind * 0.7), 2), "vy": round(rng.uniform(-max_wind * 0.5, max_wind * 0.5), 2)}]
-    for wt in (55, 110, 165):
-        ang = rng.uniform(0.0, 2.0 * math.pi)
-        mag = rng.uniform(max_wind * 0.45, max_wind)
+    # Keep demand stable when changing the wind profile for the same seed.
+    weather = random.Random(f"wind-{seed}")
+    wind_schedule = []
+    ang = weather.uniform(0, math.tau)
+    for wt in range(0, 240, 45 if max_wind >= 20 else 60):
+        ang += weather.uniform(math.pi / 2, 1.5 * math.pi)
+        mag = weather.uniform(max_wind * 0.75, max_wind)
         wind_schedule.append({"tick": wt, "vx": round(math.cos(ang) * mag, 2), "vy": round(math.sin(ang) * mag, 2)})
 
     # Storms + surges
@@ -122,14 +127,22 @@ def build_scenario(
     # Dynamic NFZs (15-tick advance warning)
     nfzs: list[dict[str, Any]] = []
     for i in range(n_nfzs):
-        st = 35 + i * 52
+        if overlap_nfzs:
+            # A staggered barrier across the east-west corridor. Adjacent
+            # centers are at most 105 apart, less than two minimum radii.
+            x = rng.uniform(485, 515)
+            y = 500 + (i - (n_nfzs - 1) / 2) * 100
+            st = 55 + i * 18
+        else:
+            x, y = rng.uniform(310, 690), rng.uniform(300, 700)
+            st = 35 + i * 52
         if st > 200:
             break
         nfzs.append(
             {
                 "id": f"NFZ-{i+1}",
-                "x": round(rng.uniform(310.0, 690.0), 1),
-                "y": round(rng.uniform(300.0, 700.0), 1),
+                "x": round(x, 1),
+                "y": round(y, 1),
                 "radius": round(rng.uniform(68.0, 96.0), 1),
                 "warn_tick": max(0, st - 15),
                 "start_tick": st,
@@ -144,7 +157,7 @@ def build_scenario(
             hub_blackouts.append(
                 {
                     "id": f"BO-{idx+1}",
-                    "hub_id": hubs[h_idx % len(hubs)]["id"],
+                    "hub_id": hubs[h_idx]["id"],
                     "warn_tick": max(0, st - 15),
                     "start_tick": st,
                     "end_tick": min(238, st + dur),
@@ -155,16 +168,26 @@ def build_scenario(
     recon_zones: list[dict[str, Any]] = []
     hidden_orders: list[dict[str, Any]] = []
     for i in range(n_recon):
-        active_t = rng.randint(55, 95) if late_recon else rng.randint(12, 35)
+        active_t = rng.randint(105, 150) if late_recon else rng.randint(12, 35)
         rz_id = f"R{i+1}"
-        rz_x = round(rng.uniform(160.0, 860.0), 1)
-        rz_y = round(rng.uniform(160.0, 860.0), 1)
+        # A parked Scout should not reveal the orders. Separate centers so
+        # a single stationary sensor cannot unlock both zones.
+        for _ in range(200):
+            rz_x = round(rng.uniform(140, 860), 1)
+            rz_y = round(rng.uniform(140, 860), 1)
+            if (
+                all(math.hypot(rz_x - h["x"], rz_y - h["y"]) > 185 for h in hubs)
+                and all(math.hypot(rz_x - z["x"], rz_y - z["y"]) > 320 for z in recon_zones)
+            ):
+                break
+        else:
+            raise ValueError("Cannot place separated recon zones away from hubs")
         recon_zones.append(
             {
                 "id": rz_id,
                 "x": rz_x,
                 "y": rz_y,
-                "radius": round(rng.uniform(85.0, 125.0), 1),
+                "radius": round(rng.uniform(125, 140) if late_recon else rng.uniform(85, 105), 1),
                 "active_tick": active_t,
                 "expire_tick": min(225, active_t + 145),
             }
@@ -197,12 +220,22 @@ def build_scenario(
 
     # Regular orders
     orders: list[dict[str, Any]] = []
-    n_regular = max(40, n_orders - len(hidden_orders))
+    n_regular = n_orders - len(hidden_orders)
+    if n_regular < 0:
+        raise ValueError("Hidden orders exceed the requested order count")
     for i in range(n_regular):
         ox = round(rng.uniform(45.0, 955.0), 1)
         oy = round(rng.uniform(45.0, 955.0), 1)
         closest = min(hubs, key=lambda h: math.hypot(ox - h["x"], oy - h["y"]))
-        if rng.random() < relay_prob and len(hubs) >= 2:
+        relay = rng.random() < relay_prob and len(hubs) >= 2
+        if relay and spoke_relay:
+            # Hubs after the central transfer hub are spokes. Send light
+            # consignments from one spoke past the center toward the opposite side.
+            center = hubs[0]
+            hub = rng.choice(hubs[1:])
+            ox = round(2 * center["x"] - hub["x"] + rng.uniform(-75, 75), 1)
+            oy = round(2 * center["y"] - hub["y"] + rng.uniform(-75, 75), 1)
+        elif relay:
             far_hubs = [h for h in hubs if h["id"] != closest["id"]]
             hub = max(far_hubs, key=lambda h: math.hypot(ox - h["x"], oy - h["y"]))
         else:
@@ -216,14 +249,24 @@ def build_scenario(
         else:
             prio = "STANDARD"
 
-        if rng.random() < heavy_prob:
+        if relay and spoke_relay:
+            weight = round(rng.uniform(1.5, 5.0), 1)
+        elif rng.random() < heavy_prob:
             weight = round(rng.uniform(7.6, 13.8), 1)
         else:
             weight = round(rng.uniform(1.0, 7.4), 1)
 
         spawn = rng.randint(0, 195)
-        base_dl = rng.randint(28, 62)
-        dl = max(spawn + 16, spawn + int(round(base_dl * tight_deadline_mult)))
+        if heavy_bursts and i < 24:
+            # Three waves of eight Heavy-only requests, each at one depot.
+            wave = i // 8
+            hub = hubs[wave % len(hubs)]
+            spawn = 25 + 65 * wave + rng.randint(0, 4)
+            weight = round(rng.uniform(8.0, 14.0), 1)
+            ox = round(hub["x"] + rng.uniform(-175, 175), 1)
+            oy = round(hub["y"] + rng.uniform(-175, 175), 1)
+        base_dl = rng.randint(42 if relay and spoke_relay else 28, 62)
+        dl = min(238, spawn + max(16, round(base_dl * tight_deadline_mult)))
         exp = dl + rng.randint(20, 38)
         perish = rng.random() < perish_prob
         reward = round(rng.uniform(86.0, 205.0) + (18.0 if weight > 7.5 else 0.0), 1)
@@ -231,8 +274,8 @@ def build_scenario(
         orders.append(
             {
                 "id": f"O{i+1:03d}",
-                "x": ox,
-                "y": oy,
+                "x": min(1000, max(0, ox)),
+                "y": min(1000, max(0, oy)),
                 "hub_id": hub["id"],
                 "origin_hub_id": hub["id"],
                 "weight": weight,
@@ -268,16 +311,51 @@ def build_scenario(
 
 
 def make_synthetic_suite(base_seed: int = 1000) -> list[dict[str, Any]]:
-    """8 diverse private-proxy archetypes mirroring clues in Decode_the_Storm_Final_Round_Guide.pdf."""
+    """Exercise the private-map hints without assuming any hidden layout."""
     return [
-        build_scenario("syn_01_tight_budget", "Tight Budget Valley", "valley", base_seed + 1, budget=720, n_orders=160, n_storms=1, n_nfzs=1, n_recon=1, hidden_per_recon=6),
-        build_scenario("syn_02_heavy_cargo", "Heavy Cargo Freight", "mountain_frontier", base_seed + 2, budget=960, n_orders=155, heavy_prob=0.48, n_storms=1, n_nfzs=1, n_recon=1, hidden_per_recon=6),
-        build_scenario("syn_03_pad_famine", "Pad Famine Urban", "urban_night", base_seed + 3, budget=950, hub_specs=[("H1", "Core", 480, 480, 1), ("H2", "West", 170, 310, 1), ("H3", "East", 820, 690, 2)], n_orders=170, n_storms=1, n_nfzs=2, blackout_plan=[(2, 85, 45)], n_recon=1, hidden_per_recon=6),
-        build_scenario("syn_04_rotating_blackouts", "Rotating Blackouts", "urban_night", base_seed + 4, budget=950, hub_specs=[("H1", "Hub A", 200, 240, 2), ("H2", "Hub B", 790, 260, 2), ("H3", "Hub C", 500, 790, 2)], n_orders=175, blackout_plan=[(0, 50, 40), (1, 105, 40), (2, 160, 40)], n_storms=1, n_nfzs=1, n_recon=1, hidden_per_recon=8),
-        build_scenario("syn_05_super_gale", "Super Gale Archipelago", "archipelago", base_seed + 5, budget=1000, hub_specs=[("H1", "Atoll N", 220, 200, 2), ("H2", "Atoll E", 820, 240, 2), ("H3", "Atoll W", 180, 780, 2), ("H4", "Atoll S", 810, 790, 2)], n_orders=170, max_wind=24.0, n_storms=2, n_surges=2, n_nfzs=2, n_recon=1, hidden_per_recon=6),
-        build_scenario("syn_06_hub_spoke_relay", "Hub-Spoke Relay Frontier", "mountain_frontier", base_seed + 6, budget=1050, hub_specs=[("H1", "West Depot", 140, 280, 3), ("H2", "SW Depot", 160, 740, 2), ("H3", "Forward Relay", 560, 500, 2)], n_orders=165, relay_prob=0.55, n_storms=2, n_surges=1, n_nfzs=1, blackout_plan=[(2, 120, 35)], n_recon=1, hidden_per_recon=10),
-        build_scenario("syn_07_cold_chain_blitz", "Cold Chain Blitz", "urban_night", base_seed + 7, budget=900, n_orders=185, perish_prob=0.68, crit_prob=0.40, urgent_prob=0.35, tight_deadline_mult=0.82, n_storms=1, n_nfzs=2, blackout_plan=[(0, 90, 40)], n_recon=1, hidden_per_recon=6),
-        build_scenario("syn_08_hidden_recon_surge", "Late Hidden Recon Surge", "coastal_gale", base_seed + 8, budget=980, hub_specs=[("H1", "West", 200, 500, 3), ("H2", "North", 620, 200, 2), ("H3", "South", 660, 800, 2)], n_orders=180, max_wind=18.0, n_storms=2, n_surges=1, n_nfzs=1, n_recon=2, hidden_per_recon=8, late_recon=True),
+        build_scenario(
+            "syn_01_tight_budget", "Tight Budget Valley", "valley", base_seed + 1,
+            budget=680, n_orders=145, hidden_per_recon=6,
+        ),
+        build_scenario(
+            "syn_02_heavy_cargo", "Heavy Cargo Freight", "mountain_frontier", base_seed + 2,
+            budget=960, n_orders=155, heavy_bursts=True, heavy_prob=0.38, hidden_per_recon=6,
+        ),
+        build_scenario(
+            "syn_03_pad_famine", "Pad Famine Urban", "urban_night", base_seed + 3,
+            hub_specs=[("H1", "Core", 480, 480, 1), ("H2", "West", 170, 310, 1),
+                       ("H3", "East", 820, 690, 2)],
+            n_orders=170, n_nfzs=2, blackout_plan=[(2, 85, 45)], hidden_per_recon=6,
+        ),
+        build_scenario(
+            "syn_04_rotating_blackouts", "Rotating Blackouts", "urban_night", base_seed + 4,
+            n_orders=175, blackout_plan=[(0, 30, 48), (1, 75, 48), (2, 120, 48), (0, 165, 48)],
+        ),
+        build_scenario(
+            "syn_05_super_gale", "Super Gale Archipelago", "archipelago", base_seed + 5,
+            hub_specs=[("H1", "Atoll N", 220, 200, 2), ("H2", "Atoll E", 820, 240, 2),
+                       ("H3", "Atoll W", 180, 780, 2), ("H4", "Atoll S", 810, 790, 2)],
+            budget=1000, n_orders=170, max_wind=24, n_storms=3, n_surges=2,
+            n_nfzs=2, overlap_nfzs=True, hidden_per_recon=6,
+        ),
+        build_scenario(
+            "syn_06_hub_spoke_relay", "Hub-Spoke Relay Frontier", "mountain_frontier", base_seed + 6,
+            hub_specs=[("H1", "Transfer", 500, 500, 3), ("H2", "West", 180, 500, 2),
+                       ("H3", "North East", 660, 220, 2), ("H4", "South East", 660, 780, 2)],
+            budget=940, relay_prob=0.55, spoke_relay=True, blackout_plan=[(0, 120, 35)],
+            hidden_per_recon=10,
+        ),
+        build_scenario(
+            "syn_07_cold_chain_blitz", "Cold Chain Blitz", "urban_night", base_seed + 7,
+            budget=900, n_orders=185, perish_prob=0.68, crit_prob=0.40,
+            tight_deadline_mult=0.82, n_nfzs=2, blackout_plan=[(0, 90, 40)], hidden_per_recon=6,
+        ),
+        build_scenario(
+            "syn_08_hidden_recon_surge", "Late Hidden Recon Surge", "coastal_gale", base_seed + 8,
+            hub_specs=[("H1", "West", 200, 500, 3), ("H2", "North", 620, 200, 2),
+                       ("H3", "South", 660, 800, 2)],
+            budget=980, n_orders=205, max_wind=18, n_recon=2, hidden_per_recon=12, late_recon=True,
+        ),
     ]
 
 
@@ -289,7 +367,7 @@ def make_adversarial_suite(base_seed: int = 5000) -> list[dict[str, Any]]:
             "Minimal Budget 1-Pad Crunch",
             "urban_night",
             base_seed + 1,
-            budget=560,
+            budget=680,
             hub_specs=[("H1", "West Pad", 220, 500, 1), ("H2", "East Pad", 780, 500, 1)],
             n_orders=160,
             heavy_prob=0.35,
@@ -312,6 +390,7 @@ def make_adversarial_suite(base_seed: int = 5000) -> list[dict[str, Any]]:
             n_storms=2,
             n_surges=2,
             n_nfzs=3,
+            overlap_nfzs=True,
             relay_prob=0.45,
             n_recon=2,
             hidden_per_recon=6,
@@ -323,7 +402,8 @@ def make_adversarial_suite(base_seed: int = 5000) -> list[dict[str, Any]]:
             base_seed + 3,
             budget=820,
             hub_specs=[("H1", "Alpha", 200, 220, 2), ("H2", "Beta", 800, 240, 2), ("H3", "Gamma", 500, 780, 1)],
-            n_orders=195,
+            n_orders=205,
+            heavy_bursts=True,
             perish_prob=0.55,
             tight_deadline_mult=0.78,
             max_wind=20.0,
@@ -346,11 +426,6 @@ def main() -> int:
     adv_dir = ROOT / "synthetic_scenarios" / "adversarial"
     syn_dir.mkdir(parents=True, exist_ok=True)
     adv_dir.mkdir(parents=True, exist_ok=True)
-
-    # Clear old placeholder toy scenarios so only engine-valid scenarios remain.
-    for d in (syn_dir, adv_dir):
-        for old in d.glob("*.json"):
-            old.unlink()
 
     syn = make_synthetic_suite(args.seed)
     adv = make_adversarial_suite(args.seed + 4000)

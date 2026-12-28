@@ -5,7 +5,7 @@
   "description": "Synthetic private-proxy scenario: Minimal Budget 1-Pad Crunch",
   "seed": 5001,
   "max_ticks": 240,
-  "fleet_budget": 560,
+  "fleet_budget": 680,
   "max_fleet_size": 14,
   "default_fleet": [
     {
@@ -27,6 +27,10 @@
     {
       "drone_class": "RUNNER",
       "home_hub": "H1"
+    },
+    {
+      "drone_class": "HEAVY",
+      "home_hub": "H2"
     }
   ],
   "hubs": [
@@ -48,45 +52,45 @@
   "storms": [
     {
       "id": "S1",
-      "x": 493.5,
-      "y": 593.7,
-      "vx": -1.6,
-      "vy": -0.55,
-      "radius": 63.2,
+      "x": 542.3,
+      "y": 561.6,
+      "vx": 1.24,
+      "vy": 0.34,
+      "radius": 64.9,
       "surges": [
         {
           "warn_tick": 40,
           "start_tick": 50,
           "end_tick": 98,
-          "surge_radius": 102.3
+          "surge_radius": 93.2
         },
         {
           "warn_tick": 110,
           "start_tick": 120,
           "end_tick": 168,
-          "surge_radius": 105.3
+          "surge_radius": 101.2
         }
       ]
     },
     {
       "id": "S2",
-      "x": 521.4,
-      "y": 531.7,
-      "vx": 0.3,
-      "vy": -1.43,
-      "radius": 65.4,
+      "x": 528.9,
+      "y": 482.7,
+      "vx": 1.02,
+      "vy": -1.6,
+      "radius": 71.5,
       "surges": [
         {
           "warn_tick": 55,
           "start_tick": 65,
           "end_tick": 113,
-          "surge_radius": 100.8
+          "surge_radius": 98.4
         },
         {
           "warn_tick": 125,
           "start_tick": 135,
           "end_tick": 183,
-          "surge_radius": 109.3
+          "surge_radius": 110.6
         }
       ]
     }
@@ -94,40 +98,40 @@
   "wind_schedule": [
     {
       "tick": 0,
-      "vx": 1.38,
-      "vy": 1.8
+      "vx": -13.3,
+      "vy": -2.53
     },
     {
-      "tick": 55,
-      "vx": -0.76,
-      "vy": -10.63
+      "tick": 60,
+      "vx": 7.12,
+      "vy": 10.59
     },
     {
-      "tick": 110,
-      "vx": 5.32,
-      "vy": 4.97
+      "tick": 120,
+      "vx": 1.18,
+      "vy": -12.11
     },
     {
-      "tick": 165,
-      "vx": -9.39,
-      "vy": -4.63
+      "tick": 180,
+      "vx": 10.63,
+      "vy": 8.45
     }
   ],
   "no_fly_zones": [
     {
       "id": "NFZ-1",
-      "x": 616.9,
-      "y": 646.4,
-      "radius": 79.6,
+      "x": 650.0,
+      "y": 509.9,
+      "radius": 83.8,
       "warn_tick": 20,
       "start_tick": 35,
       "end_tick": 97
     },
     {
       "id": "NFZ-2",
-      "x": 610.1,
-      "y": 334.1,
-      "radius": 75.2,
+      "x": 522.2,
+      "y": 389.6,
+      "radius": 72.0,
       "warn_tick": 72,
       "start_tick": 87,
       "end_tick": 149
@@ -145,271 +149,286 @@
   "recon_zones": [
     {
       "id": "R1",
-      "x": 696.8,
-      "y": 488.3,
-      "radius": 112.4,
-      "active_tick": 16,
-      "expire_tick": 161
+      "x": 414.8,
+      "y": 403.3,
+      "radius": 95.5,
+      "active_tick": 28,
+      "expire_tick": 173
     }
   ],
   "orders": [
     {
       "id": "O001",
-      "x": 573.4,
-      "y": 367.2,
-      "hub_id": "H2",
-      "origin_hub_id": "H2",
-      "weight": 10.8,
-      "priority": "STANDARD",
-      "spawn_tick": 157,
-      "deadline_tick": 197,
-      "expire_tick": 227,
-      "base_reward": 200.6,
-      "perishable": true,
-      "decay_rate": 0.0314
-    },
-    {
-      "id": "O002",
-      "x": 562.0,
-      "y": 419.3,
-      "hub_id": "H2",
-      "origin_hub_id": "H2",
-      "weight": 9.5,
-      "priority": "URGENT",
-      "spawn_tick": 9,
-      "deadline_tick": 63,
-      "expire_tick": 101,
-      "base_reward": 183.5,
-      "perishable": false,
-      "decay_rate": 0.0
-    },
-    {
-      "id": "O003",
-      "x": 388.4,
-      "y": 59.4,
+      "x": 233.7,
+      "y": 614.3,
       "hub_id": "H1",
       "origin_hub_id": "H1",
-      "weight": 9.2,
-      "priority": "CRITICAL",
-      "spawn_tick": 120,
-      "deadline_tick": 164,
-      "expire_tick": 202,
-      "base_reward": 190.8,
-      "perishable": true,
-      "decay_rate": 0.0186
-    },
-    {
-      "id": "O004",
-      "x": 838.7,
-      "y": 810.6,
-      "hub_id": "H2",
-      "origin_hub_id": "H2",
-      "weight": 2.1,
-      "priority": "CRITICAL",
-      "spawn_tick": 45,
-      "deadline_tick": 105,
-      "expire_tick": 125,
-      "base_reward": 192.5,
-      "perishable": false,
-      "decay_rate": 0.0
-    },
-    {
-      "id": "O005",
-      "x": 747.7,
-      "y": 150.8,
-      "hub_id": "H2",
-      "origin_hub_id": "H2",
-      "weight": 9.4,
+      "weight": 4.7,
       "priority": "STANDARD",
-      "spawn_tick": 38,
-      "deadline_tick": 87,
-      "expire_tick": 107,
-      "base_reward": 134.3,
-      "perishable": false,
-      "decay_rate": 0.0
-    },
-    {
-      "id": "O006",
-      "x": 471.3,
-      "y": 795.7,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 4.6,
-      "priority": "CRITICAL",
-      "spawn_tick": 161,
-      "deadline_tick": 198,
-      "expire_tick": 227,
-      "base_reward": 179.7,
-      "perishable": true,
-      "decay_rate": 0.0376
-    },
-    {
-      "id": "O007",
-      "x": 189.9,
-      "y": 109.7,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 10.5,
-      "priority": "STANDARD",
-      "spawn_tick": 137,
-      "deadline_tick": 165,
-      "expire_tick": 190,
-      "base_reward": 172.7,
-      "perishable": true,
-      "decay_rate": 0.032
-    },
-    {
-      "id": "O008",
-      "x": 469.0,
-      "y": 522.2,
-      "hub_id": "H2",
-      "origin_hub_id": "H2",
-      "weight": 1.6,
-      "priority": "STANDARD",
-      "spawn_tick": 25,
-      "deadline_tick": 82,
-      "expire_tick": 114,
-      "base_reward": 199.9,
-      "perishable": false,
-      "decay_rate": 0.0
-    },
-    {
-      "id": "O009",
-      "x": 800.2,
-      "y": 628.2,
-      "hub_id": "H2",
-      "origin_hub_id": "H2",
-      "weight": 3.5,
-      "priority": "CRITICAL",
-      "spawn_tick": 25,
-      "deadline_tick": 78,
-      "expire_tick": 105,
-      "base_reward": 163.4,
-      "perishable": false,
-      "decay_rate": 0.0
-    },
-    {
-      "id": "O010",
-      "x": 121.6,
-      "y": 303.5,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 3.0,
-      "priority": "STANDARD",
-      "spawn_tick": 113,
-      "deadline_tick": 166,
-      "expire_tick": 191,
-      "base_reward": 175.4,
-      "perishable": false,
-      "decay_rate": 0.0
-    },
-    {
-      "id": "O011",
-      "x": 133.1,
-      "y": 85.2,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 8.8,
-      "priority": "STANDARD",
-      "spawn_tick": 39,
-      "deadline_tick": 82,
-      "expire_tick": 110,
+      "spawn_tick": 90,
+      "deadline_tick": 131,
+      "expire_tick": 160,
       "base_reward": 110.8,
       "perishable": false,
       "decay_rate": 0.0
     },
     {
-      "id": "O012",
-      "x": 844.5,
-      "y": 130.2,
+      "id": "O002",
+      "x": 508.4,
+      "y": 906.1,
       "hub_id": "H2",
       "origin_hub_id": "H2",
-      "weight": 3.8,
+      "weight": 12.6,
+      "priority": "STANDARD",
+      "spawn_tick": 171,
+      "deadline_tick": 212,
+      "expire_tick": 245,
+      "base_reward": 218.2,
+      "perishable": false,
+      "decay_rate": 0.0
+    },
+    {
+      "id": "O003",
+      "x": 682.1,
+      "y": 368.1,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 4.9,
+      "priority": "STANDARD",
+      "spawn_tick": 9,
+      "deadline_tick": 61,
+      "expire_tick": 81,
+      "base_reward": 181.7,
+      "perishable": false,
+      "decay_rate": 0.0
+    },
+    {
+      "id": "O004",
+      "x": 554.6,
+      "y": 548.7,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 7.0,
+      "priority": "URGENT",
+      "spawn_tick": 102,
+      "deadline_tick": 132,
+      "expire_tick": 169,
+      "base_reward": 186.1,
+      "perishable": false,
+      "decay_rate": 0.0
+    },
+    {
+      "id": "O005",
+      "x": 467.7,
+      "y": 269.0,
+      "hub_id": "H1",
+      "origin_hub_id": "H1",
+      "weight": 7.7,
       "priority": "CRITICAL",
-      "spawn_tick": 89,
-      "deadline_tick": 120,
-      "expire_tick": 143,
-      "base_reward": 148.5,
+      "spawn_tick": 13,
+      "deadline_tick": 48,
+      "expire_tick": 80,
+      "base_reward": 205.5,
       "perishable": true,
-      "decay_rate": 0.0191
+      "decay_rate": 0.0238
+    },
+    {
+      "id": "O006",
+      "x": 302.3,
+      "y": 181.5,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 5.8,
+      "priority": "URGENT",
+      "spawn_tick": 189,
+      "deadline_tick": 230,
+      "expire_tick": 251,
+      "base_reward": 153.5,
+      "perishable": false,
+      "decay_rate": 0.0
+    },
+    {
+      "id": "O007",
+      "x": 852.8,
+      "y": 174.8,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 2.0,
+      "priority": "STANDARD",
+      "spawn_tick": 18,
+      "deadline_tick": 62,
+      "expire_tick": 96,
+      "base_reward": 113.5,
+      "perishable": false,
+      "decay_rate": 0.0
+    },
+    {
+      "id": "O008",
+      "x": 100.6,
+      "y": 357.5,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 5.5,
+      "priority": "CRITICAL",
+      "spawn_tick": 119,
+      "deadline_tick": 180,
+      "expire_tick": 211,
+      "base_reward": 178.9,
+      "perishable": true,
+      "decay_rate": 0.0355
+    },
+    {
+      "id": "O009",
+      "x": 134.5,
+      "y": 810.4,
+      "hub_id": "H1",
+      "origin_hub_id": "H1",
+      "weight": 3.4,
+      "priority": "STANDARD",
+      "spawn_tick": 93,
+      "deadline_tick": 125,
+      "expire_tick": 159,
+      "base_reward": 185.8,
+      "perishable": false,
+      "decay_rate": 0.0
+    },
+    {
+      "id": "O010",
+      "x": 76.2,
+      "y": 810.2,
+      "hub_id": "H1",
+      "origin_hub_id": "H1",
+      "weight": 13.7,
+      "priority": "CRITICAL",
+      "spawn_tick": 141,
+      "deadline_tick": 174,
+      "expire_tick": 195,
+      "base_reward": 123.1,
+      "perishable": true,
+      "decay_rate": 0.0346
+    },
+    {
+      "id": "O011",
+      "x": 509.7,
+      "y": 333.6,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 5.8,
+      "priority": "URGENT",
+      "spawn_tick": 24,
+      "deadline_tick": 54,
+      "expire_tick": 78,
+      "base_reward": 98.0,
+      "perishable": false,
+      "decay_rate": 0.0
+    },
+    {
+      "id": "O012",
+      "x": 217.1,
+      "y": 187.1,
+      "hub_id": "H1",
+      "origin_hub_id": "H1",
+      "weight": 13.0,
+      "priority": "STANDARD",
+      "spawn_tick": 23,
+      "deadline_tick": 83,
+      "expire_tick": 113,
+      "base_reward": 202.7,
+      "perishable": true,
+      "decay_rate": 0.0266
     },
     {
       "id": "O013",
-      "x": 541.2,
-      "y": 213.6,
+      "x": 363.3,
+      "y": 98.4,
       "hub_id": "H2",
       "origin_hub_id": "H2",
-      "weight": 6.5,
+      "weight": 1.1,
       "priority": "STANDARD",
-      "spawn_tick": 56,
-      "deadline_tick": 95,
-      "expire_tick": 125,
-      "base_reward": 117.2,
-      "perishable": true,
-      "decay_rate": 0.0362
+      "spawn_tick": 43,
+      "deadline_tick": 82,
+      "expire_tick": 106,
+      "base_reward": 184.1,
+      "perishable": false,
+      "decay_rate": 0.0
     },
     {
       "id": "O014",
-      "x": 229.8,
-      "y": 116.6,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 4.4,
-      "priority": "URGENT",
-      "spawn_tick": 180,
-      "deadline_tick": 229,
-      "expire_tick": 250,
-      "base_reward": 189.1,
+      "x": 924.3,
+      "y": 830.6,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 1.8,
+      "priority": "STANDARD",
+      "spawn_tick": 67,
+      "deadline_tick": 121,
+      "expire_tick": 147,
+      "base_reward": 95.4,
       "perishable": true,
-      "decay_rate": 0.023
+      "decay_rate": 0.0245
     },
     {
       "id": "O015",
-      "x": 934.0,
-      "y": 372.0,
-      "hub_id": "H2",
-      "origin_hub_id": "H2",
-      "weight": 3.9,
+      "x": 389.4,
+      "y": 473.7,
+      "hub_id": "H1",
+      "origin_hub_id": "H1",
+      "weight": 2.4,
       "priority": "STANDARD",
-      "spawn_tick": 156,
-      "deadline_tick": 205,
-      "expire_tick": 238,
-      "base_reward": 191.9,
+      "spawn_tick": 64,
+      "deadline_tick": 124,
+      "expire_tick": 155,
+      "base_reward": 186.7,
       "perishable": false,
       "decay_rate": 0.0
     },
     {
       "id": "O016",
-      "x": 494.8,
-      "y": 96.3,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 5.0,
-      "priority": "URGENT",
-      "spawn_tick": 31,
-      "deadline_tick": 65,
-      "expire_tick": 96,
-      "base_reward": 92.1,
+      "x": 511.5,
+      "y": 497.3,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 5.9,
+      "priority": "STANDARD",
+      "spawn_tick": 40,
+      "deadline_tick": 99,
+      "expire_tick": 129,
+      "base_reward": 181.9,
       "perishable": true,
-      "decay_rate": 0.0258
+      "decay_rate": 0.0284
     },
     {
       "id": "O017",
-      "x": 523.0,
-      "y": 393.2,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 4.5,
-      "priority": "URGENT",
-      "spawn_tick": 25,
-      "deadline_tick": 86,
-      "expire_tick": 113,
-      "base_reward": 168.9,
-      "perishable": true,
-      "decay_rate": 0.0291
+      "x": 793.9,
+      "y": 608.9,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 2.6,
+      "priority": "CRITICAL",
+      "spawn_tick": 13,
+      "deadline_tick": 56,
+      "expire_tick": 88,
+      "base_reward": 125.4,
+      "perishable": false,
+      "decay_rate": 0.0
     },
     {
       "id": "O018",
+      "x": 235.1,
+      "y": 585.9,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 5.2,
+      "priority": "CRITICAL",
+      "spawn_tick": 60,
+      "deadline_tick": 99,
+      "expire_tick": 121,
+      "base_reward": 152.0,
+      "perishable": false,
+      "decay_rate": 0.0
+    },
+    {
+      "id": "O019",
       "x": 283.9,
       "y": 524.5,
       "hub_id": "H2",
@@ -424,7 +443,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O019",
+      "id": "O020",
       "x": 946.0,
       "y": 540.8,
       "hub_id": "H1",
@@ -439,7 +458,7 @@
       "decay_rate": 0.02
     },
     {
-      "id": "O020",
+      "id": "O021",
       "x": 813.0,
       "y": 380.0,
       "hub_id": "H2",
@@ -454,7 +473,7 @@
       "decay_rate": 0.0345
     },
     {
-      "id": "O021",
+      "id": "O022",
       "x": 715.4,
       "y": 505.7,
       "hub_id": "H2",
@@ -469,7 +488,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O022",
+      "id": "O023",
       "x": 793.6,
       "y": 225.0,
       "hub_id": "H2",
@@ -484,7 +503,7 @@
       "decay_rate": 0.0315
     },
     {
-      "id": "O023",
+      "id": "O024",
       "x": 936.7,
       "y": 371.5,
       "hub_id": "H1",
@@ -499,7 +518,7 @@
       "decay_rate": 0.0241
     },
     {
-      "id": "O024",
+      "id": "O025",
       "x": 51.9,
       "y": 678.9,
       "hub_id": "H1",
@@ -514,7 +533,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O025",
+      "id": "O026",
       "x": 582.7,
       "y": 554.0,
       "hub_id": "H2",
@@ -529,7 +548,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O026",
+      "id": "O027",
       "x": 299.1,
       "y": 438.2,
       "hub_id": "H2",
@@ -544,7 +563,7 @@
       "decay_rate": 0.0328
     },
     {
-      "id": "O027",
+      "id": "O028",
       "x": 680.1,
       "y": 905.4,
       "hub_id": "H2",
@@ -559,7 +578,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O028",
+      "id": "O029",
       "x": 868.6,
       "y": 684.7,
       "hub_id": "H2",
@@ -574,7 +593,7 @@
       "decay_rate": 0.0242
     },
     {
-      "id": "O029",
+      "id": "O030",
       "x": 141.8,
       "y": 190.0,
       "hub_id": "H1",
@@ -589,7 +608,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O030",
+      "id": "O031",
       "x": 332.0,
       "y": 755.0,
       "hub_id": "H1",
@@ -604,7 +623,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O031",
+      "id": "O032",
       "x": 636.5,
       "y": 640.5,
       "hub_id": "H2",
@@ -619,7 +638,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O032",
+      "id": "O033",
       "x": 81.4,
       "y": 756.1,
       "hub_id": "H1",
@@ -634,7 +653,7 @@
       "decay_rate": 0.0307
     },
     {
-      "id": "O033",
+      "id": "O034",
       "x": 667.4,
       "y": 853.3,
       "hub_id": "H2",
@@ -649,7 +668,7 @@
       "decay_rate": 0.0224
     },
     {
-      "id": "O034",
+      "id": "O035",
       "x": 605.1,
       "y": 775.5,
       "hub_id": "H2",
@@ -664,7 +683,7 @@
       "decay_rate": 0.0358
     },
     {
-      "id": "O035",
+      "id": "O036",
       "x": 350.2,
       "y": 182.8,
       "hub_id": "H1",
@@ -679,7 +698,7 @@
       "decay_rate": 0.0259
     },
     {
-      "id": "O036",
+      "id": "O037",
       "x": 645.7,
       "y": 205.0,
       "hub_id": "H2",
@@ -694,7 +713,7 @@
       "decay_rate": 0.0239
     },
     {
-      "id": "O037",
+      "id": "O038",
       "x": 421.3,
       "y": 433.5,
       "hub_id": "H1",
@@ -709,7 +728,7 @@
       "decay_rate": 0.0193
     },
     {
-      "id": "O038",
+      "id": "O039",
       "x": 146.8,
       "y": 249.6,
       "hub_id": "H1",
@@ -724,7 +743,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O039",
+      "id": "O040",
       "x": 783.4,
       "y": 68.6,
       "hub_id": "H2",
@@ -739,7 +758,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O040",
+      "id": "O041",
       "x": 95.4,
       "y": 62.7,
       "hub_id": "H1",
@@ -754,7 +773,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O041",
+      "id": "O042",
       "x": 900.1,
       "y": 344.8,
       "hub_id": "H2",
@@ -769,7 +788,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O042",
+      "id": "O043",
       "x": 89.5,
       "y": 877.8,
       "hub_id": "H1",
@@ -784,7 +803,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O043",
+      "id": "O044",
       "x": 655.0,
       "y": 226.1,
       "hub_id": "H2",
@@ -799,7 +818,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O044",
+      "id": "O045",
       "x": 271.1,
       "y": 451.9,
       "hub_id": "H1",
@@ -814,7 +833,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O045",
+      "id": "O046",
       "x": 141.4,
       "y": 481.1,
       "hub_id": "H1",
@@ -829,7 +848,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O046",
+      "id": "O047",
       "x": 587.3,
       "y": 363.2,
       "hub_id": "H2",
@@ -844,7 +863,7 @@
       "decay_rate": 0.026
     },
     {
-      "id": "O047",
+      "id": "O048",
       "x": 563.4,
       "y": 311.5,
       "hub_id": "H2",
@@ -859,7 +878,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O048",
+      "id": "O049",
       "x": 926.6,
       "y": 165.9,
       "hub_id": "H2",
@@ -874,7 +893,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O049",
+      "id": "O050",
       "x": 746.2,
       "y": 755.8,
       "hub_id": "H2",
@@ -889,7 +908,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O050",
+      "id": "O051",
       "x": 518.1,
       "y": 872.0,
       "hub_id": "H2",
@@ -904,7 +923,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O051",
+      "id": "O052",
       "x": 527.4,
       "y": 909.3,
       "hub_id": "H1",
@@ -919,7 +938,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O052",
+      "id": "O053",
       "x": 916.6,
       "y": 793.6,
       "hub_id": "H2",
@@ -934,7 +953,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O053",
+      "id": "O054",
       "x": 774.6,
       "y": 653.4,
       "hub_id": "H2",
@@ -949,7 +968,7 @@
       "decay_rate": 0.0197
     },
     {
-      "id": "O054",
+      "id": "O055",
       "x": 101.0,
       "y": 671.5,
       "hub_id": "H1",
@@ -964,7 +983,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O055",
+      "id": "O056",
       "x": 319.5,
       "y": 447.8,
       "hub_id": "H2",
@@ -979,7 +998,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O056",
+      "id": "O057",
       "x": 721.6,
       "y": 734.8,
       "hub_id": "H2",
@@ -994,7 +1013,7 @@
       "decay_rate": 0.0345
     },
     {
-      "id": "O057",
+      "id": "O058",
       "x": 214.8,
       "y": 312.0,
       "hub_id": "H2",
@@ -1009,7 +1028,7 @@
       "decay_rate": 0.0256
     },
     {
-      "id": "O058",
+      "id": "O059",
       "x": 813.8,
       "y": 869.0,
       "hub_id": "H2",
@@ -1024,7 +1043,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O059",
+      "id": "O060",
       "x": 193.7,
       "y": 935.3,
       "hub_id": "H1",
@@ -1039,7 +1058,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O060",
+      "id": "O061",
       "x": 384.5,
       "y": 372.8,
       "hub_id": "H1",
@@ -1054,7 +1073,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O061",
+      "id": "O062",
       "x": 824.2,
       "y": 949.6,
       "hub_id": "H2",
@@ -1069,7 +1088,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O062",
+      "id": "O063",
       "x": 512.3,
       "y": 717.0,
       "hub_id": "H2",
@@ -1084,7 +1103,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O063",
+      "id": "O064",
       "x": 816.9,
       "y": 899.7,
       "hub_id": "H2",
@@ -1099,7 +1118,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O064",
+      "id": "O065",
       "x": 747.8,
       "y": 247.9,
       "hub_id": "H2",
@@ -1114,7 +1133,7 @@
       "decay_rate": 0.0194
     },
     {
-      "id": "O065",
+      "id": "O066",
       "x": 854.3,
       "y": 335.3,
       "hub_id": "H2",
@@ -1129,7 +1148,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O066",
+      "id": "O067",
       "x": 108.5,
       "y": 894.4,
       "hub_id": "H1",
@@ -1144,7 +1163,7 @@
       "decay_rate": 0.0317
     },
     {
-      "id": "O067",
+      "id": "O068",
       "x": 231.2,
       "y": 684.7,
       "hub_id": "H2",
@@ -1159,7 +1178,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O068",
+      "id": "O069",
       "x": 213.7,
       "y": 922.9,
       "hub_id": "H1",
@@ -1174,7 +1193,7 @@
       "decay_rate": 0.0267
     },
     {
-      "id": "O069",
+      "id": "O070",
       "x": 806.1,
       "y": 870.5,
       "hub_id": "H2",
@@ -1189,7 +1208,7 @@
       "decay_rate": 0.0288
     },
     {
-      "id": "O070",
+      "id": "O071",
       "x": 584.5,
       "y": 303.7,
       "hub_id": "H2",
@@ -1204,7 +1223,7 @@
       "decay_rate": 0.0306
     },
     {
-      "id": "O071",
+      "id": "O072",
       "x": 786.6,
       "y": 633.8,
       "hub_id": "H2",
@@ -1219,7 +1238,7 @@
       "decay_rate": 0.0365
     },
     {
-      "id": "O072",
+      "id": "O073",
       "x": 806.3,
       "y": 263.7,
       "hub_id": "H2",
@@ -1234,7 +1253,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O073",
+      "id": "O074",
       "x": 893.6,
       "y": 515.8,
       "hub_id": "H2",
@@ -1249,7 +1268,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O074",
+      "id": "O075",
       "x": 727.1,
       "y": 855.2,
       "hub_id": "H1",
@@ -1264,7 +1283,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O075",
+      "id": "O076",
       "x": 646.0,
       "y": 532.0,
       "hub_id": "H2",
@@ -1279,7 +1298,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O076",
+      "id": "O077",
       "x": 785.4,
       "y": 73.3,
       "hub_id": "H2",
@@ -1294,7 +1313,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O077",
+      "id": "O078",
       "x": 391.5,
       "y": 911.2,
       "hub_id": "H1",
@@ -1309,7 +1328,7 @@
       "decay_rate": 0.0337
     },
     {
-      "id": "O078",
+      "id": "O079",
       "x": 51.2,
       "y": 298.0,
       "hub_id": "H1",
@@ -1324,7 +1343,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O079",
+      "id": "O080",
       "x": 660.3,
       "y": 411.1,
       "hub_id": "H2",
@@ -1339,7 +1358,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O080",
+      "id": "O081",
       "x": 711.9,
       "y": 163.0,
       "hub_id": "H2",
@@ -1354,7 +1373,7 @@
       "decay_rate": 0.0229
     },
     {
-      "id": "O081",
+      "id": "O082",
       "x": 947.1,
       "y": 586.9,
       "hub_id": "H1",
@@ -1369,7 +1388,7 @@
       "decay_rate": 0.0267
     },
     {
-      "id": "O082",
+      "id": "O083",
       "x": 287.4,
       "y": 804.7,
       "hub_id": "H1",
@@ -1384,7 +1403,7 @@
       "decay_rate": 0.0235
     },
     {
-      "id": "O083",
+      "id": "O084",
       "x": 152.6,
       "y": 450.4,
       "hub_id": "H2",
@@ -1399,7 +1418,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O084",
+      "id": "O085",
       "x": 651.2,
       "y": 805.2,
       "hub_id": "H2",
@@ -1407,14 +1426,14 @@
       "weight": 3.8,
       "priority": "STANDARD",
       "spawn_tick": 191,
-      "deadline_tick": 239,
-      "expire_tick": 264,
+      "deadline_tick": 238,
+      "expire_tick": 263,
       "base_reward": 194.8,
       "perishable": true,
       "decay_rate": 0.0291
     },
     {
-      "id": "O085",
+      "id": "O086",
       "x": 492.3,
       "y": 48.0,
       "hub_id": "H1",
@@ -1429,7 +1448,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O086",
+      "id": "O087",
       "x": 104.7,
       "y": 853.3,
       "hub_id": "H1",
@@ -1444,7 +1463,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O087",
+      "id": "O088",
       "x": 424.5,
       "y": 115.5,
       "hub_id": "H1",
@@ -1459,7 +1478,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O088",
+      "id": "O089",
       "x": 109.4,
       "y": 160.8,
       "hub_id": "H2",
@@ -1474,7 +1493,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O089",
+      "id": "O090",
       "x": 259.0,
       "y": 684.0,
       "hub_id": "H1",
@@ -1489,7 +1508,7 @@
       "decay_rate": 0.0317
     },
     {
-      "id": "O090",
+      "id": "O091",
       "x": 355.5,
       "y": 665.4,
       "hub_id": "H1",
@@ -1504,7 +1523,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O091",
+      "id": "O092",
       "x": 419.3,
       "y": 115.0,
       "hub_id": "H1",
@@ -1519,7 +1538,7 @@
       "decay_rate": 0.0335
     },
     {
-      "id": "O092",
+      "id": "O093",
       "x": 486.5,
       "y": 164.6,
       "hub_id": "H1",
@@ -1534,7 +1553,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O093",
+      "id": "O094",
       "x": 893.7,
       "y": 187.1,
       "hub_id": "H2",
@@ -1549,7 +1568,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O094",
+      "id": "O095",
       "x": 537.9,
       "y": 947.0,
       "hub_id": "H2",
@@ -1564,7 +1583,7 @@
       "decay_rate": 0.0253
     },
     {
-      "id": "O095",
+      "id": "O096",
       "x": 395.8,
       "y": 601.0,
       "hub_id": "H1",
@@ -1579,7 +1598,7 @@
       "decay_rate": 0.0204
     },
     {
-      "id": "O096",
+      "id": "O097",
       "x": 593.3,
       "y": 134.4,
       "hub_id": "H2",
@@ -1594,7 +1613,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O097",
+      "id": "O098",
       "x": 281.1,
       "y": 82.7,
       "hub_id": "H1",
@@ -1609,7 +1628,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O098",
+      "id": "O099",
       "x": 646.3,
       "y": 187.8,
       "hub_id": "H2",
@@ -1624,7 +1643,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O099",
+      "id": "O100",
       "x": 403.9,
       "y": 566.5,
       "hub_id": "H1",
@@ -1639,7 +1658,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O100",
+      "id": "O101",
       "x": 755.4,
       "y": 409.0,
       "hub_id": "H2",
@@ -1654,7 +1673,7 @@
       "decay_rate": 0.0309
     },
     {
-      "id": "O101",
+      "id": "O102",
       "x": 813.7,
       "y": 823.6,
       "hub_id": "H2",
@@ -1669,7 +1688,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O102",
+      "id": "O103",
       "x": 446.9,
       "y": 749.2,
       "hub_id": "H2",
@@ -1684,7 +1703,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O103",
+      "id": "O104",
       "x": 663.6,
       "y": 745.0,
       "hub_id": "H2",
@@ -1699,7 +1718,7 @@
       "decay_rate": 0.0277
     },
     {
-      "id": "O104",
+      "id": "O105",
       "x": 732.4,
       "y": 598.7,
       "hub_id": "H2",
@@ -1714,7 +1733,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O105",
+      "id": "O106",
       "x": 176.2,
       "y": 107.6,
       "hub_id": "H2",
@@ -1729,7 +1748,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O106",
+      "id": "O107",
       "x": 502.0,
       "y": 218.5,
       "hub_id": "H2",
@@ -1744,7 +1763,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O107",
+      "id": "O108",
       "x": 398.5,
       "y": 684.0,
       "hub_id": "H1",
@@ -1752,14 +1771,14 @@
       "weight": 3.3,
       "priority": "CRITICAL",
       "spawn_tick": 191,
-      "deadline_tick": 252,
-      "expire_tick": 275,
+      "deadline_tick": 238,
+      "expire_tick": 261,
       "base_reward": 129.9,
       "perishable": false,
       "decay_rate": 0.0
     },
     {
-      "id": "O108",
+      "id": "O109",
       "x": 167.5,
       "y": 815.2,
       "hub_id": "H1",
@@ -1774,7 +1793,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O109",
+      "id": "O110",
       "x": 322.2,
       "y": 489.8,
       "hub_id": "H1",
@@ -1789,7 +1808,7 @@
       "decay_rate": 0.0262
     },
     {
-      "id": "O110",
+      "id": "O111",
       "x": 910.7,
       "y": 779.4,
       "hub_id": "H2",
@@ -1804,7 +1823,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O111",
+      "id": "O112",
       "x": 134.9,
       "y": 204.7,
       "hub_id": "H1",
@@ -1819,7 +1838,7 @@
       "decay_rate": 0.0374
     },
     {
-      "id": "O112",
+      "id": "O113",
       "x": 311.9,
       "y": 863.4,
       "hub_id": "H1",
@@ -1834,7 +1853,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O113",
+      "id": "O114",
       "x": 236.2,
       "y": 601.0,
       "hub_id": "H1",
@@ -1849,7 +1868,7 @@
       "decay_rate": 0.0311
     },
     {
-      "id": "O114",
+      "id": "O115",
       "x": 145.0,
       "y": 496.8,
       "hub_id": "H1",
@@ -1864,7 +1883,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O115",
+      "id": "O116",
       "x": 386.4,
       "y": 481.6,
       "hub_id": "H1",
@@ -1879,7 +1898,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O116",
+      "id": "O117",
       "x": 632.0,
       "y": 473.2,
       "hub_id": "H2",
@@ -1894,7 +1913,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O117",
+      "id": "O118",
       "x": 291.4,
       "y": 954.5,
       "hub_id": "H1",
@@ -1909,7 +1928,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O118",
+      "id": "O119",
       "x": 192.5,
       "y": 801.4,
       "hub_id": "H1",
@@ -1924,7 +1943,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O119",
+      "id": "O120",
       "x": 371.7,
       "y": 249.3,
       "hub_id": "H1",
@@ -1939,7 +1958,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O120",
+      "id": "O121",
       "x": 626.1,
       "y": 573.7,
       "hub_id": "H1",
@@ -1954,7 +1973,7 @@
       "decay_rate": 0.0336
     },
     {
-      "id": "O121",
+      "id": "O122",
       "x": 752.5,
       "y": 268.0,
       "hub_id": "H2",
@@ -1969,7 +1988,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O122",
+      "id": "O123",
       "x": 538.5,
       "y": 214.4,
       "hub_id": "H2",
@@ -1984,7 +2003,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O123",
+      "id": "O124",
       "x": 408.1,
       "y": 190.9,
       "hub_id": "H1",
@@ -1999,7 +2018,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O124",
+      "id": "O125",
       "x": 868.8,
       "y": 511.1,
       "hub_id": "H2",
@@ -2014,7 +2033,7 @@
       "decay_rate": 0.0361
     },
     {
-      "id": "O125",
+      "id": "O126",
       "x": 203.9,
       "y": 476.0,
       "hub_id": "H1",
@@ -2029,7 +2048,7 @@
       "decay_rate": 0.0266
     },
     {
-      "id": "O126",
+      "id": "O127",
       "x": 803.5,
       "y": 586.8,
       "hub_id": "H2",
@@ -2044,7 +2063,7 @@
       "decay_rate": 0.0365
     },
     {
-      "id": "O127",
+      "id": "O128",
       "x": 313.8,
       "y": 82.7,
       "hub_id": "H1",
@@ -2059,7 +2078,7 @@
       "decay_rate": 0.0358
     },
     {
-      "id": "O128",
+      "id": "O129",
       "x": 753.2,
       "y": 481.6,
       "hub_id": "H2",
@@ -2074,7 +2093,7 @@
       "decay_rate": 0.0205
     },
     {
-      "id": "O129",
+      "id": "O130",
       "x": 669.5,
       "y": 401.4,
       "hub_id": "H2",
@@ -2089,7 +2108,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O130",
+      "id": "O131",
       "x": 563.4,
       "y": 614.4,
       "hub_id": "H1",
@@ -2104,7 +2123,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O131",
+      "id": "O132",
       "x": 736.3,
       "y": 937.9,
       "hub_id": "H2",
@@ -2119,7 +2138,7 @@
       "decay_rate": 0.0264
     },
     {
-      "id": "O132",
+      "id": "O133",
       "x": 772.1,
       "y": 64.3,
       "hub_id": "H1",
@@ -2134,7 +2153,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O133",
+      "id": "O134",
       "x": 884.5,
       "y": 872.5,
       "hub_id": "H2",
@@ -2149,7 +2168,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O134",
+      "id": "O135",
       "x": 121.6,
       "y": 588.5,
       "hub_id": "H1",
@@ -2164,7 +2183,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O135",
+      "id": "O136",
       "x": 273.0,
       "y": 376.3,
       "hub_id": "H1",
@@ -2179,7 +2198,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O136",
+      "id": "O137",
       "x": 604.6,
       "y": 638.4,
       "hub_id": "H2",
@@ -2194,7 +2213,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O137",
+      "id": "O138",
       "x": 866.1,
       "y": 589.5,
       "hub_id": "H2",
@@ -2209,7 +2228,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O138",
+      "id": "O139",
       "x": 250.8,
       "y": 723.2,
       "hub_id": "H1",
@@ -2224,7 +2243,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O139",
+      "id": "O140",
       "x": 398.3,
       "y": 190.7,
       "hub_id": "H1",
@@ -2239,7 +2258,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O140",
+      "id": "O141",
       "x": 694.9,
       "y": 764.7,
       "hub_id": "H2",
@@ -2254,7 +2273,7 @@
       "decay_rate": 0.032
     },
     {
-      "id": "O141",
+      "id": "O142",
       "x": 558.0,
       "y": 617.7,
       "hub_id": "H2",
@@ -2269,7 +2288,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O142",
+      "id": "O143",
       "x": 736.4,
       "y": 62.9,
       "hub_id": "H2",
@@ -2284,7 +2303,7 @@
       "decay_rate": 0.0304
     },
     {
-      "id": "O143",
+      "id": "O144",
       "x": 704.8,
       "y": 54.7,
       "hub_id": "H1",
@@ -2299,7 +2318,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O144",
+      "id": "O145",
       "x": 770.7,
       "y": 325.6,
       "hub_id": "H2",
@@ -2314,7 +2333,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O145",
+      "id": "O146",
       "x": 906.5,
       "y": 134.3,
       "hub_id": "H2",
@@ -2329,7 +2348,7 @@
       "decay_rate": 0.0208
     },
     {
-      "id": "O146",
+      "id": "O147",
       "x": 748.5,
       "y": 156.8,
       "hub_id": "H2",
@@ -2344,7 +2363,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O147",
+      "id": "O148",
       "x": 447.9,
       "y": 839.1,
       "hub_id": "H1",
@@ -2359,7 +2378,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O148",
+      "id": "O149",
       "x": 620.6,
       "y": 467.8,
       "hub_id": "H2",
@@ -2374,7 +2393,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O149",
+      "id": "O150",
       "x": 290.3,
       "y": 876.7,
       "hub_id": "H1",
@@ -2382,14 +2401,14 @@
       "weight": 3.1,
       "priority": "STANDARD",
       "spawn_tick": 195,
-      "deadline_tick": 240,
-      "expire_tick": 265,
+      "deadline_tick": 238,
+      "expire_tick": 263,
       "base_reward": 201.7,
       "perishable": false,
       "decay_rate": 0.0
     },
     {
-      "id": "O150",
+      "id": "O151",
       "x": 70.2,
       "y": 314.0,
       "hub_id": "H2",
@@ -2404,7 +2423,7 @@
       "decay_rate": 0.0
     },
     {
-      "id": "O151",
+      "id": "O152",
       "x": 782.2,
       "y": 499.6,
       "hub_id": "H2",
@@ -2417,143 +2436,128 @@
       "base_reward": 188.3,
       "perishable": true,
       "decay_rate": 0.0291
-    },
-    {
-      "id": "O152",
-      "x": 246.4,
-      "y": 66.0,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 6.1,
-      "priority": "STANDARD",
-      "spawn_tick": 178,
-      "deadline_tick": 232,
-      "expire_tick": 257,
-      "base_reward": 97.8,
-      "perishable": true,
-      "decay_rate": 0.0315
     }
   ],
   "hidden_orders": [
     {
       "id": "HO001",
       "recon_zone_id": "R1",
-      "x": 654.5,
-      "y": 361.7,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 8.5,
+      "x": 337.0,
+      "y": 291.2,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 2.1,
       "priority": "CRITICAL",
-      "rel_deadline": 30,
-      "rel_expire": 61,
-      "base_reward": 153.3,
-      "perishable": false,
-      "decay_rate": 0.0
+      "rel_deadline": 40,
+      "rel_expire": 67,
+      "base_reward": 207.6,
+      "perishable": true,
+      "decay_rate": 0.0246
     },
     {
       "id": "HO002",
       "recon_zone_id": "R1",
-      "x": 584.7,
-      "y": 446.9,
+      "x": 508.4,
+      "y": 365.4,
       "hub_id": "H1",
       "origin_hub_id": "H1",
-      "weight": 1.5,
+      "weight": 6.9,
       "priority": "URGENT",
-      "rel_deadline": 33,
-      "rel_expire": 65,
-      "base_reward": 154.5,
+      "rel_deadline": 32,
+      "rel_expire": 52,
+      "base_reward": 224.2,
       "perishable": false,
       "decay_rate": 0.0
     },
     {
       "id": "HO003",
       "recon_zone_id": "R1",
-      "x": 822.4,
-      "y": 352.8,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 9.4,
+      "x": 354.4,
+      "y": 270.5,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 3.9,
       "priority": "STANDARD",
-      "rel_deadline": 34,
-      "rel_expire": 64,
-      "base_reward": 143.4,
+      "rel_deadline": 32,
+      "rel_expire": 65,
+      "base_reward": 213.2,
       "perishable": true,
-      "decay_rate": 0.0227
+      "decay_rate": 0.0194
     },
     {
       "id": "HO004",
       "recon_zone_id": "R1",
-      "x": 664.7,
-      "y": 622.5,
+      "x": 552.3,
+      "y": 544.8,
       "hub_id": "H2",
       "origin_hub_id": "H2",
-      "weight": 3.0,
+      "weight": 9.2,
       "priority": "CRITICAL",
-      "rel_deadline": 32,
-      "rel_expire": 60,
-      "base_reward": 139.7,
-      "perishable": false,
-      "decay_rate": 0.0
+      "rel_deadline": 30,
+      "rel_expire": 61,
+      "base_reward": 136.6,
+      "perishable": true,
+      "decay_rate": 0.0252
     },
     {
       "id": "HO005",
       "recon_zone_id": "R1",
-      "x": 560.9,
-      "y": 462.1,
-      "hub_id": "H2",
-      "origin_hub_id": "H2",
-      "weight": 3.4,
+      "x": 563.5,
+      "y": 326.5,
+      "hub_id": "H1",
+      "origin_hub_id": "H1",
+      "weight": 4.3,
       "priority": "URGENT",
       "rel_deadline": 29,
-      "rel_expire": 53,
+      "rel_expire": 51,
       "base_reward": 152.1,
-      "perishable": false,
-      "decay_rate": 0.0
+      "perishable": true,
+      "decay_rate": 0.0305
     },
     {
       "id": "HO006",
       "recon_zone_id": "R1",
-      "x": 722.9,
-      "y": 542.8,
-      "hub_id": "H2",
-      "origin_hub_id": "H2",
-      "weight": 9.7,
+      "x": 299.1,
+      "y": 369.3,
+      "hub_id": "H1",
+      "origin_hub_id": "H1",
+      "weight": 8.0,
       "priority": "STANDARD",
-      "rel_deadline": 30,
-      "rel_expire": 56,
-      "base_reward": 209.8,
+      "rel_deadline": 46,
+      "rel_expire": 75,
+      "base_reward": 217.6,
       "perishable": false,
       "decay_rate": 0.0
     },
     {
       "id": "HO007",
       "recon_zone_id": "R1",
-      "x": 698.0,
-      "y": 460.3,
+      "x": 466.5,
+      "y": 479.9,
       "hub_id": "H1",
       "origin_hub_id": "H1",
-      "weight": 2.7,
+      "weight": 8.6,
       "priority": "CRITICAL",
-      "rel_deadline": 24,
-      "rel_expire": 44,
-      "base_reward": 136.7,
-      "perishable": false,
-      "decay_rate": 0.0
+      "rel_deadline": 36,
+      "rel_expire": 64,
+      "base_reward": 170.4,
+      "perishable": true,
+      "decay_rate": 0.0254
     },
     {
       "id": "HO008",
       "recon_zone_id": "R1",
-      "x": 693.8,
-      "y": 607.4,
+      "x": 367.0,
+      "y": 306.4,
       "hub_id": "H1",
       "origin_hub_id": "H1",
-      "weight": 3.8,
+      "weight": 2.7,
       "priority": "URGENT",
-      "rel_deadline": 34,
-      "rel_expire": 61,
-      "base_reward": 215.7,
+      "rel_deadline": 41,
+      "rel_expire": 76,
+      "base_reward": 142.7,
       "perishable": true,
-      "decay_rate": 0.0301
+      "decay_rate": 0.02
     }
   ]
 }
