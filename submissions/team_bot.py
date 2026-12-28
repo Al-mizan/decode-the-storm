@@ -137,7 +137,8 @@ class Airspace:
             # Aim for the near edge of the arrival disk from the wind-shifted start.
             dx, dy = tx - x - wx, ty - y - wy
             distance = hypot(dx, dy)
-            scale = min(v, max(0, distance - radius + 0.05)) / max(1e-9, distance)
+            needed = distance - radius + 0.05
+            scale = min(v, needed) / distance if needed > 0 else 0
             ax, ay = dx * scale, dy * scale
             if obstacle:
                 cx, cy, r = obstacle
@@ -169,27 +170,34 @@ class Airspace:
                     hazard = storm
             energy += drain
             if first is None:
-                first = (mx, my, drain)
+                first = (mx, my, drain, (goal["id"], obstacle, side) if obstacle else None)
             x, y = nx, ny
             t += 1
         return (t, energy, x, y, first), hazard
 
-    def flight(self, spec, x, y, t, goal, radius, weight, limit=HORIZON):
+    def flight(self, spec, x, y, t, goal, radius, weight, limit=HORIZON, previous=None):
         args = spec, x, y, t, goal, radius, weight, limit
         best, hazard = self.trace(*args)
+        turns = []
         if hazard:
             cx, cy, r = hazard
             if hypot(goal["x"] - cx, goal["y"] - cy) > r + 2 and hypot(x - cx, y - cy) > r:
-                for side in (-1, 1):
-                    alt, _ = self.trace(*args, hazard, side)
-                    if alt and (not best or alt[0] + alt[1] / 6 < best[0] + best[1] / 6):
-                        best = alt
+                turns = [(hazard, -1), (hazard, 1)]
+        # A moving circle can change the apparent tangent abruptly. Recheck
+        # the previous steering choice against today's wind and hazards too.
+        if previous and previous[0] == goal["id"]:
+            turns.append(previous[1:])
+        for obstacle, side in turns:
+            alt, _ = self.trace(*args, obstacle, side)
+            if alt and (not best or alt[0] + alt[1] / 6 < best[0] + best[1] / 6):
+                best = alt
         return best
 
 
 class SkyFleetController:
     def __init__(self, config):
         self.warnings = {}
+        self.turns = {}
         self.destinations = {}
         self.scans = {}
         self.seen = set()
@@ -238,7 +246,7 @@ class SkyFleetController:
                 return h
         return None
 
-    def return_leg(self, spec, x, y, t, battery, weight=0, preferred=None):
+    def return_leg(self, spec, x, y, t, battery, weight=0, preferred=None, drone=None):
         """Pick a landing, allowing unpowered docks as safe refuges."""
         best = None
         cost = 1e9
@@ -246,9 +254,15 @@ class SkyFleetController:
             hid = hub["id"]
             length = max(0, hypot(hub["x"] - x, hub["y"] - y) - DOCK)
             eta = length / spec["max_speed"]
-            if (hid != preferred and eta * 0.85 > cost + 4) or length * DIST_DRAIN_COEFF > battery:
+            if hid != preferred and eta * 0.85 > cost + 4:
                 continue
-            leg = self.air.flight(spec, x, y, t, hub, DOCK, weight)
+            # Even a perfect tailwind cannot improve on these lower bounds.
+            steps = ceil(length / (spec["max_speed"] + self.air.max_drift))
+            minimum = length * DIST_DRAIN_COEFF + steps * (spec["base_drain"] + WEIGHT_DRAIN_COEFF * weight)
+            if minimum + 0.1 > battery or (hid != preferred and steps + minimum / 7 >= cost):
+                continue
+            previous = self.previous.get(drone["id"]) if drone and t == 0 else None
+            leg = self.air.flight(spec, x, y, t, hub, DOCK, weight, previous=previous)
             if not leg or leg[1] + 0.1 > battery:
                 continue
             end, energy, _, _, _ = leg
@@ -262,6 +276,15 @@ class SkyFleetController:
                 # Keep a deliberate repositioning trip from turning back.
                 penalty -= 32
             price = end - t + energy / 7 + penalty
+            # Prefer a hub missing this class if there's time for another job.
+            # Losing the reserve costs more than duplicating coverage.
+            if drone is not None and self.air.left - end > 15:
+                base = self.bases[drone["id"]]
+                peers = self.coverage[hid, spec["max_payload"]] - int(base == hid)
+                if peers > 0:
+                    price += 16
+            if battery - energy < LAUNCH_MARGIN:
+                price += 20
             if price < cost:
                 best = (leg, hid, penalty)
                 cost = price
@@ -277,7 +300,8 @@ class SkyFleetController:
         command = None
         for order in route:
             limit = min(self.air.left - 1, order["expire_tick"] - self.tick, HORIZON - 1)
-            leg = self.air.flight(spec, x, y, t, order, DROP, weight, limit)
+            previous = self.previous.get(d["id"]) if t == 0 else None
+            leg = self.air.flight(spec, x, y, t, order, DROP, weight, limit, previous)
             if not leg or leg[0] > limit:
                 return None
             t, drain, x, y, move = leg
@@ -296,7 +320,7 @@ class SkyFleetController:
             return None
         # Near the end, hovering until the last frame can be cheaper than landing.
         hover = (self.air.left - t) * HOVER_DRAIN * STORM_BATTERY_MULT
-        home = self.return_leg(spec, x, y, t, capacity - energy)
+        home = self.return_leg(spec, x, y, t, capacity - energy, drone=d)
         if (self.air.left - t <= HOLD_LIMIT and (not home or hover < home[0][1])
                 and not any(inside(x, y, zones) for zones in self.air.zones[t:self.air.left])):
             energy += hover
@@ -401,9 +425,11 @@ class SkyFleetController:
         return choice
 
     def move(self, d, cmd, label):
-        x, y, drain = cmd
+        x, y, drain, turn = cmd
         if d["battery"] < drain + 0.02:
             return {"type": "IDLE", "debug_label": "low battery"}
+        if turn:
+            self.turns[d["id"]] = turn
         return {"type": "MOVE", "x": x, "y": y, "debug_label": label}
 
     def escape(self, d, spec):
@@ -440,7 +466,7 @@ class SkyFleetController:
                 distance = min(hypot(h["x"] - nx, h["y"] - ny) for h in self.hubs)
                 score = 1000 + energy + distance * (DIST_DRAIN_COEFF + spec["base_drain"] / speed)
             if score < cost:
-                best = (mx, my, energy)
+                best = (mx, my, energy, None)
                 cost = score
         if best:
             return self.move(d, best, "escape")
@@ -448,7 +474,8 @@ class SkyFleetController:
 
     def land(self, d, preferred=None):
         spec = DRONE_SPECS[d["drone_class"]]
-        home = self.return_leg(spec, d["x"], d["y"], 0, d["battery"], d["payload_weight"], preferred)
+        home = self.return_leg(spec, d["x"], d["y"], 0, d["battery"], d["payload_weight"],
+                               preferred, d)
         can_hold = (self.air.left <= HOLD_LIMIT
                     and self.air.left * HOVER_DRAIN * STORM_BATTERY_MULT + 0.01 < d["battery"]
                     and not any(inside(d["x"], d["y"], z) for z in self.air.zones[:self.air.left]))
@@ -483,13 +510,18 @@ class SkyFleetController:
         if self.air.left < 9 or d["battery"] < 0.85 * d["max_battery"]:
             return None
         spec = DRONE_SPECS[d["drone_class"]]
+        # Avoid moving a Scout to a hub that already has as many Scouts,
+        # and apply the same rule to Runners and Heavies.
+        cap = d["max_payload"]
         if self.supply[here["id"]] < self.share[here["id"]] + 1.0:
             return None
         best = 0
         choice = None
         for hub in self.hubs:
             hid = hub["id"]
-            if hub is here or self.supply[hid] > self.share[hid] - 0.9:
+            if hub is here or self.supply[hid] > self.share[hid] - 1:
+                continue
+            if self.coverage[hid, cap] >= self.coverage[here["id"], cap]:
                 continue
             travel = dist(d, hub) / d["max_speed"]
             if travel + 7 > self.air.left:
@@ -511,6 +543,8 @@ class SkyFleetController:
             self.supply[here["id"]] -= 1
             self.supply[hid] += 1
             self.bases[d["id"]] = hid
+            self.coverage[here["id"], cap] -= 1
+            self.coverage[hid, cap] += 1
             return self.move(d, cmd, "seek " + hid)
         return None
 
@@ -549,9 +583,14 @@ class SkyFleetController:
 
     def decide(self, state):
         self.tick = state["tick"]
+        self.previous, self.turns = self.turns, {}
         self.air = Airspace(state, self.warnings)
         self.hubs = state["hubs"]
         self.busy = {h["id"]: 0 for h in self.hubs}
+        # Estimate class coverage from the last projected landing hub.
+        # Repositioning updates these counts as aircraft commit this tick.
+        self.coverage = Counter((self.bases[d["id"]], d["max_payload"])
+                                for d in state["drones"] if not d["crashed"])
         self.claimed = set()
         self.waiting = {h["id"]: [] for h in self.hubs}
         self.orders = {o["id"]: o for o in state["orders"]}
