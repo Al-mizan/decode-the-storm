@@ -8,7 +8,7 @@ against `skyfleet/security.py`, and runs `run.py --bot ... --check --all`.
 from __future__ import annotations
 
 import argparse
-import shutil
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -26,39 +26,58 @@ def main() -> int:
     parser.add_argument("--verify", action="store_true", help="Run official AST + --check --all gate.")
     args = parser.parse_args()
 
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", args.team_code):
+        parser.error("--team-code must contain only letters, digits, underscores or hyphens")
     src_path = (ROOT / args.bot).resolve()
     if not src_path.is_file():
         print(f"[pack] ERROR: Bot file not found: {src_path}", file=sys.stderr)
         return 1
 
-    dist_dir = ROOT / "dist"
-    dist_dir.mkdir(parents=True, exist_ok=True)
-    out_path = dist_dir / f"{args.team_code}.py"
-    shutil.copy2(src_path, out_path)
-    print(f"[pack] Copied {src_path.relative_to(ROOT)} -> {out_path.relative_to(ROOT)} ({out_path.stat().st_size} bytes)")
-
-    source = out_path.read_text(encoding="utf-8-sig", errors="replace")
+    data = src_path.read_bytes()
+    try:
+        source = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        print("[pack] Source must be UTF-8.", file=sys.stderr)
+        return 1
     ok, errors = validate_bot_source(source)
     if not ok:
         print("[pack] FAILED AST security validation:", file=sys.stderr)
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
         return 1
-    print("[pack] AST security validation PASSED.")
+    print("[pack] AST security validation PASSED.", flush=True)
 
-    if not args.verify:
-        return 0
+    dist_dir = ROOT / "dist"
+    dist_dir.mkdir(parents=True, exist_ok=True)
+    out_path = dist_dir / f"{args.team_code}.py"
+    if out_path.resolve() != out_path or out_path == src_path:
+        parser.error("Output must be a separate file inside dist/")
 
-    proc = subprocess.run(
-        [sys.executable, str(ROOT / "run.py"), "--bot", str(out_path), "--check", "--all"],
-        cwd=ROOT,
-        check=False,
-    )
-    if proc.returncode != 0:
-        print(f"[pack] FAILED official run.py --check --all (exit {proc.returncode}).", file=sys.stderr)
-        return proc.returncode
+    # Verify the actual submission path and preserve a previous good package on failure.
+    previous = out_path.read_bytes() if out_path.exists() else None
+    success = False
+    try:
+        out_path.write_bytes(data)
+        print(f"[pack] Copied {src_path.name} -> {out_path.relative_to(ROOT)} ({len(data)} bytes)", flush=True)
+        if args.verify:
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "run.py"), "--bot", str(out_path), "--check", "--all"],
+                cwd=ROOT,
+                check=False,
+            )
+            if proc.returncode:
+                print(f"[pack] FAILED official checks (exit {proc.returncode}).", file=sys.stderr)
+                return proc.returncode
+        success = True
+    finally:
+        if not success:
+            if previous is None:
+                out_path.unlink(missing_ok=True)
+            else:
+                out_path.write_bytes(previous)
 
-    print(f"[pack] Submission READY at {out_path} (rename only if organizers assign a different team_code).")
+    if args.team_code == "TEAM_CODE":
+        print("[pack] TEAM_CODE is a placeholder. Supply --team-code with your assigned code before upload.")
     return 0
 
 

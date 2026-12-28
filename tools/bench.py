@@ -11,6 +11,7 @@ import argparse
 import csv
 import json
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -31,11 +32,25 @@ def list_suite_paths(suite: str) -> list[tuple[str, Path]]:
     suites = ("public", "synthetic", "adversarial") if suite == "all" else (suite,)
     out: list[tuple[str, Path]] = []
     for s in suites:
-        folder = mapping[s]
-        if folder.exists():
-            for p in sorted(folder.glob("*.json")):
-                out.append((s, p))
+        paths = sorted(mapping[s].glob("*.json"))
+        if s == "public" and len(paths) != 4:
+            raise ValueError(f"Expected 4 official public maps, found {len(paths)}.")
+        if not paths or (s == "synthetic" and len(paths) < 7):
+            raise ValueError(f"Incomplete {s} suite ({len(paths)} maps). Run tools/stress_gen.py.")
+        out.extend((s, path) for path in paths)
     return out
+
+
+def timing_error(result: dict[str, Any]) -> str:
+    limits = (
+        ("init_cpu_ms", official_run.MAX_INIT_CPU_MS),
+        ("cpu_total_ms", official_run.MAX_TOTAL_CPU_MS),
+        ("max_tick_ms", official_run.MAX_TICK_WALL_MS),
+    )
+    return ", ".join(
+        f"{key}={result[key]} exceeds {limit} ms"
+        for key, limit in limits if result[key] > limit
+    )
 
 
 def summarize_suite(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -60,42 +75,51 @@ def main() -> int:
     parser.add_argument("--bot", default="submissions/team_bot.py", help="Path to single-file controller.")
     parser.add_argument("--tag", default="", help="Optional label for saved runs/latest_<tag>.json.")
     parser.add_argument("--suite", choices=("all", "public", "synthetic", "adversarial"), default="all")
-    parser.add_argument("--no-sandbox", action="store_true", help="Skip AST sandbox check (not recommended).")
     args = parser.parse_args()
 
-    bot_path = (ROOT / args.bot).resolve() if not Path(args.bot).is_absolute() else Path(args.bot).resolve()
+    bot_path = (ROOT / args.bot).resolve()
     if not bot_path.is_file():
         print(f"[bench] ERROR: Bot file not found: {bot_path}", file=sys.stderr)
         return 1
 
     tag = args.tag or bot_path.stem
-    source = bot_path.read_text(encoding="utf-8-sig", errors="replace")
-    if not args.no_sandbox:
-        ok, errs = validate_bot_source(source)
-        if not ok:
-            print("[bench] FAILED AST security check:", file=sys.stderr)
-            for e in errs:
-                print(f"  - {e}", file=sys.stderr)
-            return 1
-
-    cls, _, bot_mod, load_cpu_ms = official_run._load_controller_class(
-        bot_path, sandboxed=not args.no_sandbox, suppress_output=True
-    )
-
-    items = list_suite_paths(args.suite)
-    if not items:
-        print(f"[bench] No scenarios found for suite '{args.suite}'. Run tools/stress_gen.py first.", file=sys.stderr)
+    if "/" in tag or "\\" in tag:
+        parser.error("--tag must be a filename label")
+    try:
+        source = bot_path.read_text(encoding="utf-8-sig")
+        items = list_suite_paths(args.suite)
+    except (OSError, ValueError) as exc:
+        print(f"[bench] {exc}", file=sys.stderr)
+        return 1
+    ok, errs = validate_bot_source(source)
+    if not ok:
+        print("[bench] FAILED AST security check:", file=sys.stderr)
+        for e in errs:
+            print(f"  - {e}", file=sys.stderr)
         return 1
 
+    # A teammate may save a new controller while a benchmark is in progress.
+    # Reload only the exact source that passed AST validation.
+    with tempfile.TemporaryDirectory() as tmp:
+        snapshot = Path(tmp) / bot_path.name
+        snapshot.write_text(source, encoding="utf-8")
+        return benchmark(bot_path, snapshot, items, tag, args.suite)
+
+
+def benchmark(bot_path: Path, snapshot: Path, items: list[tuple[str, Path]], tag: str, suite: str) -> int:
     rows: list[dict[str, Any]] = []
     by_suite: dict[str, list[dict[str, Any]]] = {}
 
-    print(f"\n=== BENCH: {bot_path.name} (tag={tag}, suite={args.suite}, n={len(items)}) ===")
+    print(f"\n=== BENCH: {bot_path.name} (tag={tag}, suite={suite}, n={len(items)}) ===")
     print(f"{'scenario':<30} {'suite':<11} {'score':>7} {'val':>6} {'sla':>5} {'eff':>5} {'safe':>5} {'earl':>5} {'dlv':>7} {'rcn':>4} {'cr':>2} {'nfz':>3} {'inv':>3} {'cpu':>6}")
     print("-" * 122)
 
     for suite_name, path in items:
         try:
+            # As in run.py --check, module globals must not leak across maps.
+            cls, _, bot_mod, load_cpu_ms = official_run._load_controller_class(
+                snapshot, sandboxed=True, suppress_output=True
+            )
             res = official_run._run_single_scenario(
                 cls,
                 path,
@@ -108,10 +132,12 @@ def main() -> int:
             sc = res["score"]
             comp = sc["components"]
             st = sc["stats"]
+            # The official runner reports times but does not zero the score.
+            error = timing_error(res)
             row = {
                 "scenario": path.stem,
                 "suite": suite_name,
-                "total_score": float(sc["total_score"]),
+                "total_score": 0.0 if error else float(sc["total_score"]),
                 "val": float(comp["delivery_value"]),
                 "sla": float(comp["ontime_sla"]),
                 "eff": float(comp["energy_efficiency"]),
@@ -127,7 +153,7 @@ def main() -> int:
                 "init_cpu_ms": float(res["init_cpu_ms"]),
                 "cpu_ms": float(res["cpu_total_ms"]),
                 "max_wall_ms": float(res["max_tick_ms"]),
-                "error": "",
+                "error": error,
             }
         except Exception as exc:  # noqa: BLE001 — keep running remaining scenarios like official grader
             row = {
@@ -183,14 +209,7 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(rows)
 
-    has_err = any(
-        r["error"]
-        or r["init_cpu_ms"] > official_run.MAX_INIT_CPU_MS
-        or r["cpu_ms"] > official_run.MAX_TOTAL_CPU_MS
-        or r["max_wall_ms"] > official_run.MAX_TICK_WALL_MS
-        for r in rows
-    )
-    return 1 if has_err else 0
+    return 1 if any(r["error"] for r in rows) else 0
 
 
 if __name__ == "__main__":

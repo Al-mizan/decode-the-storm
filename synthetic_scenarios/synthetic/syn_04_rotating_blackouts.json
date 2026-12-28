@@ -48,40 +48,56 @@
   "hubs": [
     {
       "id": "H1",
-      "name": "Hub A",
-      "x": 200.0,
+      "name": "North Hub",
+      "x": 190.0,
       "y": 240.0,
       "charge_pads": 2
     },
     {
       "id": "H2",
-      "name": "Hub B",
-      "x": 790.0,
-      "y": 260.0,
+      "name": "East Hub",
+      "x": 800.0,
+      "y": 290.0,
       "charge_pads": 2
     },
     {
       "id": "H3",
-      "name": "Hub C",
-      "x": 500.0,
-      "y": 790.0,
+      "name": "South Hub",
+      "x": 490.0,
+      "y": 780.0,
       "charge_pads": 2
     }
   ],
   "storms": [
     {
       "id": "S1",
-      "x": 376.4,
-      "y": 572.2,
-      "vx": 1.04,
-      "vy": 1.12,
-      "radius": 81.4,
+      "x": 473.7,
+      "y": 728.5,
+      "vx": 0.59,
+      "vy": 1.0,
+      "radius": 74.2,
       "surges": [
         {
           "warn_tick": 40,
           "start_tick": 50,
           "end_tick": 98,
-          "surge_radius": 122.6
+          "surge_radius": 103.6
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "x": 661.9,
+      "y": 665.6,
+      "vx": -1.51,
+      "vy": 0.78,
+      "radius": 78.8,
+      "surges": [
+        {
+          "warn_tick": 55,
+          "start_tick": 65,
+          "end_tick": 113,
+          "surge_radius": 117.7
         }
       ]
     }
@@ -89,31 +105,31 @@
   "wind_schedule": [
     {
       "tick": 0,
-      "vx": -1.55,
-      "vy": 6.67
+      "vx": -6.64,
+      "vy": -12.08
     },
     {
-      "tick": 55,
-      "vx": -8.81,
-      "vy": -7.6
+      "tick": 60,
+      "vx": 6.37,
+      "vy": 8.36
     },
     {
-      "tick": 110,
-      "vx": -7.73,
-      "vy": -0.43
+      "tick": 120,
+      "vx": -8.1,
+      "vy": -7.64
     },
     {
-      "tick": 165,
-      "vx": 6.18,
-      "vy": -11.22
+      "tick": 180,
+      "vx": 4.97,
+      "vy": 9.49
     }
   ],
   "no_fly_zones": [
     {
       "id": "NFZ-1",
-      "x": 450.4,
-      "y": 502.2,
-      "radius": 88.2,
+      "x": 617.5,
+      "y": 638.1,
+      "radius": 78.3,
       "warn_tick": 20,
       "start_tick": 35,
       "end_tick": 97
@@ -123,78 +139,85 @@
     {
       "id": "BO-1",
       "hub_id": "H1",
-      "warn_tick": 35,
-      "start_tick": 50,
-      "end_tick": 90
+      "warn_tick": 15,
+      "start_tick": 30,
+      "end_tick": 78
     },
     {
       "id": "BO-2",
       "hub_id": "H2",
-      "warn_tick": 90,
-      "start_tick": 105,
-      "end_tick": 145
+      "warn_tick": 60,
+      "start_tick": 75,
+      "end_tick": 123
     },
     {
       "id": "BO-3",
       "hub_id": "H3",
-      "warn_tick": 145,
-      "start_tick": 160,
-      "end_tick": 200
+      "warn_tick": 105,
+      "start_tick": 120,
+      "end_tick": 168
+    },
+    {
+      "id": "BO-4",
+      "hub_id": "H1",
+      "warn_tick": 150,
+      "start_tick": 165,
+      "end_tick": 213
     }
   ],
   "recon_zones": [
     {
       "id": "R1",
-      "x": 660.2,
-      "y": 249.4,
-      "radius": 88.7,
-      "active_tick": 16,
-      "expire_tick": 161
+      "x": 206.9,
+      "y": 509.2,
+      "radius": 93.6,
+      "active_tick": 28,
+      "expire_tick": 173
     }
   ],
   "orders": [
     {
       "id": "O001",
-      "x": 863.2,
-      "y": 135.6,
-      "hub_id": "H2",
-      "origin_hub_id": "H2",
-      "weight": 1.2,
-      "priority": "CRITICAL",
-      "spawn_tick": 177,
-      "deadline_tick": 225,
-      "expire_tick": 261,
-      "base_reward": 158.0,
+      "x": 907.3,
+      "y": 863.2,
+      "hub_id": "H1",
+      "origin_hub_id": "H1",
+      "weight": 12.9,
+      "priority": "URGENT",
+      "spawn_tick": 7,
+      "deadline_tick": 47,
+      "expire_tick": 77,
+      "base_reward": 185.7,
       "perishable": false,
       "decay_rate": 0.0
     },
     {
       "id": "O002",
-      "x": 79.8,
-      "y": 51.9,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 7.2,
+      "x": 595.4,
+      "y": 79.8,
+      "hub_id": "H3",
+      "origin_hub_id": "H3",
+      "weight": 5.3,
       "priority": "STANDARD",
-      "spawn_tick": 88,
-      "deadline_tick": 143,
-      "expire_tick": 181,
-      "base_reward": 198.9,
+      "spawn_tick": 195,
+      "deadline_tick": 238,
+      "expire_tick": 271,
+      "base_reward": 93.3,
       "perishable": false,
       "decay_rate": 0.0
     },
     {
       "id": "O003",
-      "x": 73.4,
-      "y": 239.5,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 11.0,
+      "x": 722.5,
+      "y": 66.5,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 2.9,
       "priority": "STANDARD",
-      "spawn_tick": 155,
-      "deadline_tick": 207,
-      "expire_tick": 234,
-      "base_reward": 220.0,
+      "spawn_tick": 90,
+      "deadline_tick": 142,
+      "expire_tick": 169,
+      "base_reward": 202.0,
       "perishable": true,
       "decay_rate": 0.0234
     },
@@ -537,8 +560,8 @@
       "weight": 4.6,
       "priority": "STANDARD",
       "spawn_tick": 193,
-      "deadline_tick": 248,
-      "expire_tick": 273,
+      "deadline_tick": 238,
+      "expire_tick": 263,
       "base_reward": 166.7,
       "perishable": false,
       "decay_rate": 0.0
@@ -1252,8 +1275,8 @@
       "id": "O074",
       "x": 947.1,
       "y": 706.8,
-      "hub_id": "H3",
-      "origin_hub_id": "H3",
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
       "weight": 6.1,
       "priority": "CRITICAL",
       "spawn_tick": 1,
@@ -1527,8 +1550,8 @@
       "weight": 6.8,
       "priority": "STANDARD",
       "spawn_tick": 193,
-      "deadline_tick": 253,
-      "expire_tick": 273,
+      "deadline_tick": 238,
+      "expire_tick": 258,
       "base_reward": 151.1,
       "perishable": false,
       "decay_rate": 0.0
@@ -2197,8 +2220,8 @@
       "id": "O137",
       "x": 590.6,
       "y": 499.8,
-      "hub_id": "H3",
-      "origin_hub_id": "H3",
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
       "weight": 6.2,
       "priority": "CRITICAL",
       "spawn_tick": 42,
@@ -2512,8 +2535,8 @@
       "id": "O158",
       "x": 478.3,
       "y": 703.2,
-      "hub_id": "H2",
-      "origin_hub_id": "H2",
+      "hub_id": "H1",
+      "origin_hub_id": "H1",
       "weight": 10.2,
       "priority": "STANDARD",
       "spawn_tick": 15,
@@ -2663,122 +2686,122 @@
     {
       "id": "HO001",
       "recon_zone_id": "R1",
-      "x": 597.1,
-      "y": 127.1,
-      "hub_id": "H3",
-      "origin_hub_id": "H3",
-      "weight": 4.1,
+      "x": 85.6,
+      "y": 659.0,
+      "hub_id": "H1",
+      "origin_hub_id": "H1",
+      "weight": 2.4,
       "priority": "CRITICAL",
-      "rel_deadline": 27,
-      "rel_expire": 48,
-      "base_reward": 210.9,
+      "rel_deadline": 25,
+      "rel_expire": 45,
+      "base_reward": 142.2,
       "perishable": false,
       "decay_rate": 0.0
     },
     {
       "id": "HO002",
       "recon_zone_id": "R1",
-      "x": 579.4,
-      "y": 94.5,
-      "hub_id": "H2",
-      "origin_hub_id": "H2",
-      "weight": 6.0,
+      "x": 270.1,
+      "y": 440.5,
+      "hub_id": "H1",
+      "origin_hub_id": "H1",
+      "weight": 8.5,
       "priority": "URGENT",
-      "rel_deadline": 43,
-      "rel_expire": 77,
-      "base_reward": 121.4,
+      "rel_deadline": 34,
+      "rel_expire": 59,
+      "base_reward": 187.7,
       "perishable": false,
       "decay_rate": 0.0
     },
     {
       "id": "HO003",
       "recon_zone_id": "R1",
-      "x": 759.0,
-      "y": 246.5,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 7.0,
+      "x": 276.8,
+      "y": 490.0,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 5.5,
       "priority": "STANDARD",
-      "rel_deadline": 40,
-      "rel_expire": 67,
-      "base_reward": 166.4,
-      "perishable": false,
-      "decay_rate": 0.0
+      "rel_deadline": 29,
+      "rel_expire": 64,
+      "base_reward": 134.1,
+      "perishable": true,
+      "decay_rate": 0.0208
     },
     {
       "id": "HO004",
       "recon_zone_id": "R1",
-      "x": 735.9,
-      "y": 96.0,
-      "hub_id": "H1",
-      "origin_hub_id": "H1",
-      "weight": 5.4,
+      "x": 340.9,
+      "y": 519.7,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 2.7,
       "priority": "CRITICAL",
-      "rel_deadline": 27,
-      "rel_expire": 58,
-      "base_reward": 176.0,
+      "rel_deadline": 36,
+      "rel_expire": 60,
+      "base_reward": 149.3,
       "perishable": false,
       "decay_rate": 0.0
     },
     {
       "id": "HO005",
       "recon_zone_id": "R1",
-      "x": 600.1,
-      "y": 298.5,
+      "x": 277.6,
+      "y": 506.0,
       "hub_id": "H3",
       "origin_hub_id": "H3",
-      "weight": 4.1,
+      "weight": 4.7,
       "priority": "URGENT",
-      "rel_deadline": 43,
-      "rel_expire": 76,
-      "base_reward": 187.2,
+      "rel_deadline": 38,
+      "rel_expire": 73,
+      "base_reward": 222.3,
       "perishable": false,
       "decay_rate": 0.0
     },
     {
       "id": "HO006",
       "recon_zone_id": "R1",
-      "x": 755.3,
-      "y": 269.9,
-      "hub_id": "H3",
-      "origin_hub_id": "H3",
-      "weight": 5.5,
+      "x": 354.4,
+      "y": 501.7,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 6.1,
       "priority": "STANDARD",
-      "rel_deadline": 45,
-      "rel_expire": 72,
-      "base_reward": 143.8,
+      "rel_deadline": 29,
+      "rel_expire": 56,
+      "base_reward": 130.8,
       "perishable": false,
       "decay_rate": 0.0
     },
     {
       "id": "HO007",
       "recon_zone_id": "R1",
-      "x": 546.1,
-      "y": 204.2,
-      "hub_id": "H3",
-      "origin_hub_id": "H3",
-      "weight": 7.6,
+      "x": 224.7,
+      "y": 381.9,
+      "hub_id": "H2",
+      "origin_hub_id": "H2",
+      "weight": 7.8,
       "priority": "CRITICAL",
-      "rel_deadline": 35,
-      "rel_expire": 61,
-      "base_reward": 145.2,
-      "perishable": true,
-      "decay_rate": 0.0338
+      "rel_deadline": 30,
+      "rel_expire": 52,
+      "base_reward": 156.4,
+      "perishable": false,
+      "decay_rate": 0.0
     },
     {
       "id": "HO008",
       "recon_zone_id": "R1",
-      "x": 773.7,
-      "y": 357.6,
+      "x": 205.9,
+      "y": 457.5,
       "hub_id": "H3",
       "origin_hub_id": "H3",
-      "weight": 2.1,
+      "weight": 8.4,
       "priority": "URGENT",
-      "rel_deadline": 35,
-      "rel_expire": 69,
+      "rel_deadline": 43,
+      "rel_expire": 77,
       "base_reward": 129.0,
-      "perishable": true,
-      "decay_rate": 0.0351
+      "perishable": false,
+      "decay_rate": 0.0
     }
   ]
 }
