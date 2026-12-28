@@ -31,7 +31,7 @@ DO NOT TOUCH: `skyfleet/**, scenarios/**, run.py, bot.py, viewer/**`, `submissio
 Tasks:
 1. Expand `tools/stress_gen.py` to generate realistic private-proxy scenarios matching `skyfleet/engine.py` schema (145–205 orders, tight budgets 680–1000, heavy cargo bursts, 1-pad bottlenecks, rotating blackouts, strong shifting winds, 2–3 surging storms, overlapping NFZs, hub-and-spoke relay layouts, large late recon zones).
 2. Keep `tools/bench.py` running the REAL official `skyfleet` engine + AST security check + computing exact `0.70*Avg + 0.30*Min` for `public` (4 maps), `synthetic` (7+ private-proxy maps), and `adversarial`.
-3. Ensure `tools/pack.py --verify` copies `submissions/team_bot.py` -> `dist/<team_code>.py` and runs `run.py --bot ... --check --all`.
+3. Ensure `tools/pack.py --verify` copies `submissions/team_bot.py` -> `dist/DD-2026-E1056459.py` and runs `run.py --bot ... --check --all`.
 Verify: `python3 tools/bench.py --bot bot.py --suite all`.
 ```
 

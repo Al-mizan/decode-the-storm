@@ -29,7 +29,7 @@ Run after major solver milestones and at **Code Freeze (`22:00`)**.
    ```
 5. **Single-File Submission Packager:**
    ```bash
-   python3 tools/pack.py --bot submissions/team_bot.py --team-code <TEAM_CODE> --verify
+   python3 tools/pack.py --bot submissions/team_bot.py --team-code DD-2026-E1056459 --verify
    ```
 
 ## Hard Rules

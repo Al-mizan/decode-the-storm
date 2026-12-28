@@ -3,7 +3,7 @@
 > **Verified directly against** `README.md`, `skyfleet/{engine,helpers,scoring,security,validator}.py`, and all 4 `scenarios/*.json`.
 
 ## 1. Environment, Limits & Sandbox
-- **Language:** Single Python file (`<team_code>.py`), Python `3.9+` (local: `3.12.3`). **No C++ / no multi-file imports.**
+- **Language:** Single Python file (`DD-2026-E1056459.py`), Python `3.9+` (local: `3.12.3`). **No C++ / no multi-file imports.**
 - **Allowed imports:** `__future__`, `math`, `heapq`, `collections`, `itertools`, `statistics`, `random`, `dataclasses`, `typing`, `functools`, `bisect`, `copy`, `enum`, `json`, `numpy` (safe subset — no I/O/`ctypeslib`/`f2py`/`distutils`/`testing`/`npyio`), `skyfleet.helpers` (`from ...` or `import ... as <alias>`).
 - **Blocked:** `os`, `sys`, `subprocess`, `socket`, `requests`, `pathlib`, `io`, `builtins`, `open`, `eval`, `exec`, `compile`, `dir`, `vars`, `globals`, `locals`, `memoryview`, `help`, `exit`, `quit`, `setattr`, `delattr`, `SystemExit`, `KeyboardInterrupt`, `BaseException`, dynamic/aliased `getattr`, dunders/frames (`__dict__`, `__class__`, `f_globals`, etc.).
 - **Runtime limits:**

@@ -1,7 +1,7 @@
 # HACKATHON_MASTER_PLAN.md — Decode the Storm (`5h` Final Round)
 
 > **Event:** Decode December Final Round · Engine `2.1.0` (`skyfleet/`) · **40 teams** · **5 hours (`18:00 – 23:00`)**
-> **Hard Deliverables:** (1) Single Python file `<team_code>.py` (`class SkyFleetController`), (2) **3–5 min English explanatory video** (own voice — **no AI voiceovers**).
+> **Hard Deliverables:** (1) Single Python file `DD-2026-E1056459.py` (`class SkyFleetController`), (2) **3–5 min English explanatory video** (own voice — **no AI voiceovers**).
 
 ## 1. Composite Formula (Uncapped > 1000)
 
@@ -24,7 +24,7 @@
 |---|---|---|---|
 | **`M1`** | Captain — Spec, Cut-Line, `DECISION_LOG`, English Video Script | `[Gemini]` / `[Claude]` | `AGENTS.md`, `CLAUDE.md`, `GLOSSARY.md`, `HACKATHON_MASTER_PLAN.md`, `README.md`, `docs/**`, `.agents/skills/**`, `.claude/skills/**`, `.github/**` |
 | **`M2`** | Co-Lead — Engine Bench, Private-Proxy Generator, Packager | `[Claude]` / `[Codex]` | `tools/{bench,stress_gen,pack}.py`, `synthetic_scenarios/{synthetic,adversarial}/**`, `scripts/**`, `.githooks/pre-push`, `.gitignore`, `.editorconfig` |
-| **`M3`** | Core Controller Builder (`<team_code>.py`) | `[Claude]` / `[Codex]` | `submissions/team_bot.py` *(single file!)*, `bot.py` |
+| **`M3`** | Core Controller Builder (`DD-2026-E1056459.py`) | `[Claude]` / `[Codex]` | `submissions/team_bot.py` *(single file!)*, `bot.py` |
 | **`M4`** | Unseen-Seed QA, Edge-Case Breaker & Viewer v2 Replays | `[Gemini]` / `[ChatGPT]` | `tools/{sweep,visualize}.py`, `runs/**` |
 
 ## 4. Live 5-Hour Schedule (`18:00 – 23:00`)
@@ -37,4 +37,4 @@
 | `20:15 – 21:15` | **Worst-Map Hardening & Unseen-Seed Sweep (`M4` + `M3`)** | Fix worst synthetic/adversarial maps (`Min` = 30% of Private!); cut brittle tweaks |
 | `21:15 – 22:00` | **Final Tune, `CODE FREEZE (22:00)` & Replays** | `run.py --check --all` PASS, `pack.py --verify` PASS, Viewer v2 replays + chart ready |
 | `22:00 – 22:40` | **Record 3–5 Min English Video (Own Voice!)** | Clean OBS take (Presentation Mode `V` + Compare Mode), legible & checked |
-| `22:40 – 23:00` | **Upload `<team_code>.py` + Video + Verify** | Download/open both submitted files from portal — done early! |
+| `22:40 – 23:00` | **Upload `DD-2026-E1056459.py` + Video + Verify** | Download/open both submitted files from portal — done early! |

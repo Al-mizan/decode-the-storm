@@ -12,7 +12,7 @@ Read this file first before planning, editing, or reviewing code. Applies to **C
 
 ## 2. Hard Official Sandbox & Submission Rules
 
-- **SINGLE `.py` file only** (`submissions/team_bot.py` → renamed to `<team_code>.py` at upload) defining `class SkyFleetController` with `__init__(self, config)`, `decide(self, state)`, and optional `select_fleet(self, config)`.
+- **SINGLE `.py` file only** (`submissions/team_bot.py` → packaged as `dist/DD-2026-E1056459.py` at upload) defining `class SkyFleetController` with `__init__(self, config)`, `decide(self, state)`, and optional `select_fleet(self, config)`.
 - **NO C++ / NO multi-file imports / NO `subprocess` / NO `os`/`sys`/`open`/`pathlib`.** (Only allowed imports: `__future__`, `math`, `heapq`, `collections`, `itertools`, `statistics`, `random`, `dataclasses`, `typing`, `functools`, `bisect`, `copy`, `enum`, `json`, `numpy` safe subset, `skyfleet.helpers` via `from ...` or `as` alias.)
 - **NO dynamic `getattr`, NO dunder/frame attrs, NO naming any variable `open`/`eval`/`exec`/`compile`/`locals`/`globals`/`vars`.**
 - **MUST return a plain `list`** from both `select_fleet()` (or `None`) and `decide()` (never a `tuple`).
